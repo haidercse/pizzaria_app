@@ -44,8 +44,8 @@
         ->sortBy(fn ($employee) => mb_strtolower($employee->name ?? ''));
 
     // Excel-like time rows. Change these values if your business hours differ.
-    $slotStart = '10:30';
-    $slotEnd = '22:30';
+    $slotStart = '11:00';
+    $slotEnd = '22:00';
     $slotIntervalMinutes = 60;
     $timeSlots = [];
     $cursor = Carbon::createFromFormat('H:i', $slotStart);
@@ -183,16 +183,17 @@
                 : (float) ($shift->calculated_hours ?? 0));
             return ['employee' => $employee, 'hours' => $hours];
         });
-        $locationEmployeeWorksAt = function ($dayShifts, $employeeId, $time, $dayDate) {
+        // $inclusiveEnd: also mark the slot exactly at the shift end (used for the last row, e.g. 22:00).
+        $locationEmployeeWorksAt = function ($dayShifts, $employeeId, $time, $dayDate, $inclusiveEnd = false) {
             $slotTime = Carbon::createFromFormat('Y-m-d H:i', $dayDate.' '.$time);
-            return $dayShifts->contains(function ($shift) use ($employeeId, $slotTime) {
+            return $dayShifts->contains(function ($shift) use ($employeeId, $slotTime, $inclusiveEnd) {
                 if ((string) $shift->employee_id !== (string) $employeeId) return false;
                 $shiftDate = $shift->date ?? $shift->shift_date ?? null;
                 $dateString = $shiftDate ? Carbon::parse($shiftDate)->format('Y-m-d') : $slotTime->format('Y-m-d');
                 $start = Carbon::parse($dateString.' '.$shift->start_time);
                 $end = Carbon::parse($dateString.' '.$shift->end_time);
                 if ($end->lte($start)) $end->addDay();
-                return $slotTime->gte($start) && $slotTime->lt($end);
+                return $slotTime->gte($start) && ($inclusiveEnd ? $slotTime->lte($end) : $slotTime->lt($end));
             });
         };
         $locationTimeSlots = array_values(array_filter($timeSlots, fn ($time) => $time !== '22:30'));
@@ -238,7 +239,7 @@
                                 @foreach ($days as $day)
                                     @php $dayShifts = $locationShiftsByDay->get($day->toDateString(), collect()); @endphp
                                     @forelse ($locationEmployees as $employeeId => $employee)
-                                        @php $working = $locationEmployeeWorksAt($dayShifts, $employeeId, $time, $day->toDateString()); @endphp
+                                        @php $working = $locationEmployeeWorksAt($dayShifts, $employeeId, $time, $day->toDateString(), $time === $slotEnd); @endphp
                                         <td class="employee-cell {{ $loop->first ? 'day-start' : '' }}"
                                             style="{{ $working ? 'background: '.$employeeColor($employee).'; color: #111;' : 'background: #fff;' }}"
                                             title="{{ $employee->name }} · {{ $day->format('d M') }} · {{ $time }}">
