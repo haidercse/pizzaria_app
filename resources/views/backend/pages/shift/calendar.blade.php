@@ -130,9 +130,9 @@
                         <td>
                             <select class="form-select predefined-shift">
                                 <option value="">Select Shift</option>
-                                <option value="16:00-22:00">16:00 - 22:00</option>
+                                <option value="11:00-16:00">11:00 - 16:00</option>
                                 <option value="15:00-22:00">15:00 - 22:00</option>
-                                <option value="10:30-22:00">10:30 - 22:00</option>
+                                <option value="16:00-22:00">16:00 - 22:00</option>
                                 <option value="11:00-22:00">11:00 - 22:00</option>
                                 <option value="11:30-22:00">11:30 - 22:00</option>
                             </select>
@@ -147,7 +147,7 @@
                         <td class="hours">{{ $availability?->hours ?? 0 }}</td>
                         <td class="total-hours">{{ $emp->total_hours ?? 0 }}</td>
                         <td>
-                            <select name="place" class="form-select place" required>
+                            <select name="place" class="form-select place place-{{ $availability?->place ?? 'nusle' }}" required>
 
                                 <option value="nusle" {{ $availability?->place == 'nusle' ? 'selected' : '' }}>Nusle
                                 </option>
@@ -214,8 +214,55 @@
 
 @push('scripts')
     <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/moment.min.js"></script>
+    <style>
+        #shiftTable select.place {
+            min-width: 120px;
+            border-radius: 999px;
+            border: 1.5px solid transparent;
+            border-left-width: 6px;
+            padding: .3rem 2rem .3rem .85rem;
+            font-weight: 600;
+            font-size: .875rem;
+            letter-spacing: .2px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+            transition: background-color .2s, border-color .2s, box-shadow .2s;
+            cursor: pointer;
+        }
+        #shiftTable select.place:hover { box-shadow: 0 2px 6px rgba(0, 0, 0, .12); }
+        #shiftTable select.place:focus { outline: none; }
+
+        #shiftTable select.place.place-nusle {
+            background-color: #fdecee; color: #b02a37; border-color: #f5c2c7; border-left-color: #dc3545;
+        }
+        #shiftTable select.place.place-nusle:focus { box-shadow: 0 0 0 .2rem rgba(220, 53, 69, .2); }
+
+        #shiftTable select.place.place-andel {
+            background-color: #fff8e1; color: #8a6100; border-color: #ffe69c; border-left-color: #ffc107;
+        }
+        #shiftTable select.place.place-andel:focus { box-shadow: 0 0 0 .2rem rgba(255, 193, 7, .25); }
+
+        #shiftTable select.place.place-event {
+            background-color: #e8f6fd; color: #1b6a8f; border-color: #b6e0f5; border-left-color: #5bc0eb;
+        }
+        #shiftTable select.place.place-event:focus { box-shadow: 0 0 0 .2rem rgba(91, 192, 235, .25); }
+
+        #shiftTable select.place option {
+            font-weight: 600;
+            font-size: .9rem;
+            padding: 6px 10px;
+        }
+        #shiftTable select.place option[value="nusle"] { background-color: #fdecee; color: #b02a37; }
+        #shiftTable select.place option[value="andel"] { background-color: #fff3cd; color: #7a5600; }
+        #shiftTable select.place option[value="event"] { background-color: #e3f4fc; color: #155d7e; }
+        #shiftTable select.place option:checked { font-weight: 700; }
+    </style>
     <script>
         $(document).ready(function() {
+
+            // Place color (Nusle red, Andel yellow, Event light blue)
+            $(document).on('change', '#shiftTable .place', function() {
+                $(this).removeClass('place-nusle place-andel place-event').addClass('place-' + $(this).val());
+            });
 
             // 🔥 IMPORTANT: moment.js check
             if (typeof moment === 'undefined') {
@@ -331,7 +378,9 @@
                                 .user_end_time);
                             row.find('.start-time').val(res.start_time);
                             row.find('.end-time').val(res.end_time);
-                            row.find('.place').val(res.place);
+                            row.find('.place').val(res.place)
+                                .removeClass('place-nusle place-andel place-event')
+                                .addClass('place-' + res.place);
                         }
                     }
                 });

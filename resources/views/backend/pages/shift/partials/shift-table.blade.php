@@ -59,9 +59,9 @@
                 <td>
                     <select class="form-select predefined-shift">
                         <option value="">Select Shift</option>
-                        <option value="16:00-22:00">16:00 - 22:00</option>
+                        <option value="11:00-16:00">11:00 - 16:00</option>
                         <option value="15:00-22:00">15:00 - 22:00</option>
-                        <option value="10:30-22:00">10:30 - 22:00</option>
+                        <option value="16:00-22:00">16:00 - 22:00</option>
                         <option value="11:00-22:00">11:00 - 22:00</option>
                         <option value="11:30-22:00">11:30 - 22:00</option>
                     </select>
@@ -76,7 +76,7 @@
                 <td class="hours">0</td>
                 <td class="total_hours">{{ $emp->total_hours }}</td>
                 <td>
-                    <select name="place" class="form-select place" required>
+                    <select name="place" class="form-select place place-{{ $availability?->place ?? 'nusle' }}" required>
                         <option value="nusle" {{ $availability?->place == 'nusle' ? 'selected' : '' }}>Nusle</option>
                         <option value="andel" {{ $availability?->place == 'andel' ? 'selected' : '' }}>Andel</option>
                         <option value="event" {{ $availability?->place == 'event' ? 'selected' : '' }}>Event</option>
