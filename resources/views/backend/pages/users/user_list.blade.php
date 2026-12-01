@@ -204,7 +204,18 @@
     }
 
     .schedule-color-value {
-        font-size: .73rem;
+        display: inline-block;
+        width: 82px !important;
+        height: 28px !important;
+        padding: 2px 6px !important;
+        font-family: SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: .75rem !important;
+        text-transform: lowercase;
+        vertical-align: middle;
+    }
+
+    .schedule-color-value.is-invalid {
+        border-color: #dc3545;
     }
 
     .user-schedule-color {
@@ -529,7 +540,13 @@
 
                                 <td class="schedule-color-cell">
                                     <span class="schedule-color-swatch" style="background:{{ $color }}"></span>
-                                    <code class="schedule-color-value">{{ $color }}</code>
+                                    <input type="text"
+                                        class="form-control schedule-color-value"
+                                        value="{{ $color }}"
+                                        maxlength="7"
+                                        placeholder="#000000"
+                                        spellcheck="false"
+                                        aria-label="Hex color for {{ $user->name }}">
 
                                     <input type="color"
                                         class="form-control user-schedule-color"
@@ -636,7 +653,13 @@
                                 <span class="mobile-detail-label">Schedule color</span>
                                 <div class="mobile-schedule-color">
                                     <span class="schedule-color-swatch" style="background:{{ $color }}"></span>
-                                    <code class="schedule-color-value">{{ $color }}</code>
+                                    <input type="text"
+                                        class="form-control schedule-color-value"
+                                        value="{{ $color }}"
+                                        maxlength="7"
+                                        placeholder="#000000"
+                                        spellcheck="false"
+                                        aria-label="Hex color for {{ $user->name }}">
                                     <input type="color"
                                         class="form-control user-schedule-color"
                                         value="{{ $color }}"
@@ -954,16 +977,82 @@ $(function () {
     });
 
     // Schedule color update: works on desktop and mobile.
+    const colorContainerSelector = '.schedule-color-cell, .mobile-schedule-color';
+
+    function normalizeHex(value) {
+        let hex = String(value || '').trim().toLowerCase();
+        if (hex && hex.charAt(0) !== '#') {
+            hex = '#' + hex;
+        }
+        // Allow short form like #abc -> #aabbcc
+        if (/^#[0-9a-f]{3}$/.test(hex)) {
+            hex = '#' + hex[1] + hex[1] + hex[2] + hex[2] + hex[3] + hex[3];
+        }
+        return /^#[0-9a-f]{6}$/.test(hex) ? hex : null;
+    }
+
+    // Live preview while picking a color.
+    $(document).on('input', '.user-schedule-color', function () {
+        const container = $(this).closest(colorContainerSelector);
+        container.find('.schedule-color-swatch').css('background-color', $(this).val());
+        container.find('.schedule-color-value').val($(this).val()).removeClass('is-invalid');
+    });
+
+    // Live preview while typing a hex code.
+    $(document).on('input', '.schedule-color-value', function () {
+        const input = $(this);
+        const container = input.closest(colorContainerSelector);
+        const hex = normalizeHex(input.val());
+
+        input.toggleClass('is-invalid', !hex && input.val().trim() !== '');
+        if (hex) {
+            container.find('.schedule-color-swatch').css('background-color', hex);
+            container.find('.user-schedule-color').val(hex);
+        }
+    });
+
+    // Save typed hex code on Enter or when leaving the field.
+    $(document).on('keydown', '.schedule-color-value', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            $(this).trigger('blur');
+        }
+    });
+
+    $(document).on('change', '.schedule-color-value', function () {
+        const input = $(this);
+        const container = input.closest(colorContainerSelector);
+        const picker = container.find('.user-schedule-color');
+        const savedColor = picker.attr('data-saved-color');
+        const hex = normalizeHex(input.val());
+
+        if (!hex) {
+            input.val(savedColor).removeClass('is-invalid');
+            picker.val(savedColor);
+            container.find('.schedule-color-swatch').css('background-color', savedColor);
+            showMessage('error', 'Invalid color code. Use format #RRGGBB (e.g. #4a90d9).');
+            return;
+        }
+
+        input.val(hex).removeClass('is-invalid');
+        if (hex === savedColor) {
+            return;
+        }
+
+        picker.val(hex).trigger('change');
+    });
+
     $(document).on('change', '.user-schedule-color', function () {
         const picker = $(this);
         const selectedColor = picker.val();
         const previousColor = picker.attr('data-saved-color') || selectedColor;
         const url = picker.attr('data-url');
-        const container = picker.closest('.schedule-color-cell, .mobile-schedule-color');
+        const container = picker.closest(colorContainerSelector);
 
         container.find('.schedule-color-swatch').css('background-color', selectedColor);
-        container.find('.schedule-color-value').text(selectedColor);
+        container.find('.schedule-color-value').val(selectedColor);
         picker.prop('disabled', true);
+        container.find('.schedule-color-value').prop('disabled', true);
 
         $.ajax({
             url: url,
@@ -980,7 +1069,7 @@ $(function () {
                 } else {
                     picker.val(previousColor);
                     container.find('.schedule-color-swatch').css('background-color', previousColor);
-                    container.find('.schedule-color-value').text(previousColor);
+                    container.find('.schedule-color-value').val(previousColor);
                     showMessage('error', res.message || 'Could not update schedule color.');
                 }
             },
@@ -988,7 +1077,7 @@ $(function () {
             error: function (xhr) {
                 picker.val(previousColor);
                 container.find('.schedule-color-swatch').css('background-color', previousColor);
-                container.find('.schedule-color-value').text(previousColor);
+                container.find('.schedule-color-value').val(previousColor);
 
                 const errors = xhr.responseJSON && xhr.responseJSON.errors
                     ? Object.values(xhr.responseJSON.errors).flat().join(' ')
@@ -999,6 +1088,7 @@ $(function () {
 
             complete: function () {
                 picker.prop('disabled', false);
+                container.find('.schedule-color-value').prop('disabled', false);
             }
         });
     });
