@@ -1,6 +1,6 @@
 {{--
-    Ek ta sheet er editor (HPP ba DPP).
-    @include('backend.pages.HPP_DPP.partials._sheet-editor', ['sheetKey' => 'dpp', 'sheetType' => 'dpp', 'sheetTitle' => 'DPP P'])
+    Ek ta sheet er editor (HPP ba DPP). Page theke include hoy, ei file theke kichu include korbe na.
+    Variable: $sheetKey ('hpp' / 'dpp'), $sheetType ('hpp' / 'dpp'), $sheetTitle
 --}}
 <div class="card shadow-sm mb-4 att-sheet" data-sheet="{{ $sheetKey }}" data-type="{{ $sheetType }}">
     <div class="card-body">

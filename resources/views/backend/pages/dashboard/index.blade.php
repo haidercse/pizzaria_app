@@ -39,9 +39,88 @@
             word-break: break-word;
         }
 
-        /* ===== Top hours (last month): theme card er style ===== */
-        .top-workers-sub {
-            opacity: .85;
+        /* ===== Quick links (My Shifts / All Shifts) ===== */
+        .dash-quick {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .dash-quick-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border: 1px solid #28a745;
+            border-radius: 999px;
+            background: #fff;
+            color: #28a745;
+            font-size: .9rem;
+            font-weight: 600;
+            line-height: 1.2;
+            box-shadow: 0 2px 6px rgba(40, 167, 69, .10);
+            transition: background .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease;
+        }
+
+        .dash-quick-btn .fa {
+            font-size: 1rem;
+        }
+
+        .dash-quick-btn:hover,
+        .dash-quick-btn:focus {
+            background: #28a745;
+            color: #fff;
+            text-decoration: none;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(40, 167, 69, .22);
+        }
+
+        .dash-quick-btn:focus-visible {
+            outline: 0;
+            box-shadow: 0 0 0 3px rgba(40, 167, 69, .3);
+        }
+
+        @media (max-width: 575.98px) {
+            .dash-quick-btn {
+                flex: 1 1 0;
+                justify-content: center;
+            }
+        }
+
+        /* ===== Employee hours: "stat card" style (white card, tinted icon tile) ===== */
+        .hours-panel {
+            padding: 18px 20px;
+            border-radius: 18px;
+            background: #f3f7fa;
+        }
+
+        .hours-panel__head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .hours-panel__title {
+            margin: 0 0 4px;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #111827;
+            letter-spacing: -.3px;
+        }
+
+        .hours-panel__sub {
+            margin: 0;
+            color: #6b7280;
+            font-size: .98rem;
+        }
+
+        .hours-panel__meta {
+            color: #6b7280;
+            font-size: .85rem;
+            font-weight: 600;
         }
 
         .top-workers-grid {
@@ -50,130 +129,106 @@
             gap: 12px;
         }
 
-        /* Ager mash e kono shift nei */
-        .worker-card.no-shifts {
-            background: #f8f9fa;
-        }
-
-        .worker-card.no-shifts .worker-avatar {
-            background: #f1f3f5;
-            color: #adb5bd;
-            border-color: #dee2e6;
-        }
-
-        .worker-card.no-shifts .worker-hours {
-            color: #adb5bd;
-        }
-
         .worker-card {
-            position: relative;
-            padding: 16px 12px 14px;
-            border: 1px solid #e3e6ea;
-            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            padding: 14px 14px 12px;
+            border: 1px solid #e8edf2;
+            border-radius: 12px;
             background: #fff;
-            text-align: center;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+            box-shadow: 0 1px 3px rgba(16, 24, 40, .04);
             transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
-            animation: workerIn .45s ease both;
+            animation: workerIn .4s ease both;
             animation-delay: var(--delay);
         }
 
         .worker-card:hover {
-            transform: translateY(-3px);
-            border-color: #28a745;
-            box-shadow: 0 8px 20px rgba(40, 167, 69, .14);
-        }
-
-        .worker-card.rank-1 {
-            border-color: #28a745;
+            transform: translateY(-2px);
+            border-color: #dbe3ea;
+            box-shadow: 0 10px 24px rgba(16, 24, 40, .08);
         }
 
         @keyframes workerIn {
-            from {
-                opacity: 0;
-                transform: translateY(8px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
-        .worker-rank {
-            position: absolute;
-            top: 8px;
-            left: 8px;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 2px 8px;
-            border-radius: 999px;
-            background: #f1f3f5;
-            color: #495057;
-            font-size: .72rem;
-            font-weight: 700;
-        }
-
-        /* Trophy icon er rong: sona / rupa / bronze */
-        .rank-1 .worker-rank .fa { color: #f0b400; }
-        .rank-2 .worker-rank .fa { color: #9aa3ad; }
-        .rank-3 .worker-rank .fa { color: #c8792b; }
-
-        .worker-avatar {
-            width: 48px;
-            height: 48px;
-            margin: 8px auto 8px;
-            border-radius: 50%;
+        .worker-head {
             display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #e9f7ef;
-            color: #28a745;
-            font-size: 1.2rem;
-            font-weight: 700;
-            border: 2px solid #28a745;
-        }
-
-        .rank-1 .worker-avatar {
-            background: #28a745;
-            color: #fff;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
         }
 
         .worker-name {
+            min-width: 0;
+            padding-top: 2px;
+            color: #4b5563;
+            font-size: .85rem;
             font-weight: 600;
-            color: #343a40;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
+        /* Tinted icon tile (screenshot er moto) */
+        .worker-icon {
+            flex: 0 0 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .9rem;
+            font-weight: 700;
+            background: var(--tile-bg, #eef2ff);
+            color: var(--tile-fg, #4f6bed);
+        }
+
+        .tone-0 { --tile-bg: #eef2ff; --tile-fg: #4f6bed; }   /* blue */
+        .tone-1 { --tile-bg: #f3eeff; --tile-fg: #7c4dff; }   /* purple */
+        .tone-2 { --tile-bg: #e8f7ef; --tile-fg: #1f9d55; }   /* green */
+        .tone-3 { --tile-bg: #e6f6fb; --tile-fg: #0e8fb8; }   /* teal */
+        .tone-4 { --tile-bg: #fff1e6; --tile-fg: #e8590c; }   /* orange */
+        .rank-1 { --tile-bg: #fff6d9; --tile-fg: #d89b00; }   /* gold */
+        .rank-2 { --tile-bg: #eef1f4; --tile-fg: #7a8691; }   /* silver */
+        .rank-3 { --tile-bg: #fbeee2; --tile-fg: #b8661f; }   /* bronze */
+        .no-shifts { --tile-bg: #f3f4f6; --tile-fg: #9ca3af; }
+
         .worker-hours {
-            margin-top: 4px;
+            color: #111827;
             font-size: 1.5rem;
             font-weight: 700;
             line-height: 1.1;
-            color: #212529;
             font-variant-numeric: tabular-nums;
         }
 
         .worker-hours span {
             margin-left: 2px;
-            font-size: .85rem;
-            font-weight: 600;
-            color: #6c757d;
+            color: #6b7280;
+            font-size: .95rem;
+            font-weight: 500;
         }
 
+        .no-shifts .worker-hours { color: #9ca3af; }
+
         .worker-shifts {
+            margin-top: 4px;
+            color: #6b7280;
             font-size: .78rem;
-            color: #6c757d;
+        }
+
+        .worker-shifts strong {
+            color: var(--tile-fg);
+            font-weight: 700;
         }
 
         .worker-bar {
-            height: 5px;
+            height: 4px;
             margin-top: 10px;
             border-radius: 999px;
-            background: #e9ecef;
+            background: #eef1f4;
             overflow: hidden;
         }
 
@@ -181,23 +236,26 @@
             display: block;
             height: 100%;
             border-radius: 999px;
-            background: #28a745;
+            background: var(--tile-fg);
         }
 
         .top-workers-empty {
             padding: 16px;
             text-align: center;
-            color: #6c757d;
+            color: #6b7280;
         }
 
-        /* Tablet / mobile: ek line e choto card, baam theke dane scroll */
+        /* Tablet / mobile: ek line e card, baam theke dane scroll */
         @media (max-width: 991.98px) {
+            .hours-panel { padding: 18px 14px; }
+            .hours-panel__title { font-size: 1.3rem; }
+
             .top-workers-grid {
                 display: flex;
                 flex-wrap: nowrap;
-                gap: 10px;
+                gap: 12px;
                 overflow-x: auto;
-                padding: 2px 2px 8px;
+                padding: 2px 2px 10px;
                 scroll-snap-type: x mandatory;
                 -webkit-overflow-scrolling: touch;
                 scrollbar-width: thin;
@@ -205,31 +263,14 @@
 
             .worker-card {
                 flex: 0 0 132px;
-                padding: 12px 8px 10px;
+                padding: 12px 10px 10px;
                 scroll-snap-align: start;
             }
 
-            .worker-card:hover {
-                transform: none;
-            }
-
-            .worker-avatar {
-                width: 38px;
-                height: 38px;
-                margin: 10px auto 6px;
-                font-size: 1rem;
-            }
-
-            .worker-hours {
-                font-size: 1.2rem;
-            }
-
-            .worker-rank {
-                top: 6px;
-                left: 6px;
-                padding: 1px 6px;
-                font-size: .66rem;
-            }
+            .worker-card:hover { transform: none; }
+            .worker-icon { flex-basis: 30px; height: 30px; font-size: .8rem; }
+            .worker-hours { font-size: 1.2rem; }
+            .worker-hours span { font-size: .8rem; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -251,35 +292,62 @@
 
     <div class="main-content-inner">
 
-        <!-- Top workers (last month) Start -->
-        <div class="card shadow-sm top-workers mt-5">
-            <div class="card-header bg-success text-white">
-                <h4 class="mb-0"><i class="fa fa-trophy"></i> Employee Hours ({{ $topWorkersMonth->format('F Y') }})</h4>
-                <small class="top-workers-sub">Shift hours of all employees last month, most hours first</small>
+        <!-- Quick links: My Shifts / All Shifts -->
+        <div class="dash-quick mt-5">
+            <a href="{{ route('shift.employee') }}" class="dash-quick-btn">
+                <i class="fa fa-user-circle-o" aria-hidden="true"></i>
+                <span>My Shifts</span>
+            </a>
+            <a href="{{ route('all.shifts') }}" class="dash-quick-btn">
+                <i class="fa fa-calendar" aria-hidden="true"></i>
+                <span>All Shifts</span>
+            </a>
+        </div>
+
+        <!-- Employee hours (last month) Start -->
+        <section class="hours-panel mt-3">
+            <div class="hours-panel__head">
+                <div>
+                    <h3 class="hours-panel__title">Employee hours</h3>
+                    <p class="hours-panel__sub">{{ $topWorkersMonth->format('F Y') }} · Shift hours of all employees, most hours first</p>
+                </div>
+                <span class="hours-panel__meta">
+                    {{ rtrim(rtrim(number_format($topWorkers->sum('hours'), 1), '0'), '.') ?: 0 }} h total ·
+                    {{ $topWorkers->sum('shifts') }} shifts
+                </span>
             </div>
-            <div class="card-body">
+
             @if ($topWorkers->isEmpty())
                 <div class="top-workers-empty">No active employees.</div>
             @else
                 <div class="top-workers-grid">
                     @foreach ($topWorkers as $worker)
-                        <div class="worker-card {{ $worker['rank'] ? 'rank-' . $worker['rank'] : 'no-shifts' }}" style="--delay: {{ min($loop->index, 12) * 50 }}ms">
-                            @if ($worker['rank'])
-                                <div class="worker-rank">
-                                    @if ($worker['rank'] <= 3)
-                                        <i class="fa fa-trophy" aria-hidden="true"></i>
+                        @php
+                            $tone = $worker['rank'] && $worker['rank'] <= 3
+                                ? 'rank-' . $worker['rank']
+                                : ($worker['rank'] ? 'tone-' . ($loop->index % 5) : 'no-shifts');
+                        @endphp
+                        <div class="worker-card {{ $tone }}" style="--delay: {{ min($loop->index, 12) * 50 }}ms">
+                            <div class="worker-head">
+                                <div class="worker-name" title="{{ $worker['name'] }}">{{ $worker['name'] }}</div>
+                                <div class="worker-icon" aria-hidden="true">
+                                    @if ($worker['rank'] && $worker['rank'] <= 3)
+                                        <i class="fa fa-trophy"></i>
+                                    @else
+                                        {{ $worker['initial'] }}
                                     @endif
-                                    #{{ $worker['rank'] }}
                                 </div>
-                            @endif
-
-                            <div class="worker-avatar" aria-hidden="true">{{ $worker['initial'] }}</div>
-                            <div class="worker-name" title="{{ $worker['name'] }}">{{ $worker['name'] }}</div>
+                            </div>
 
                             <div class="worker-hours">
-                                {{ rtrim(rtrim(number_format($worker['hours'], 1), '0'), '.') }}<span>h</span>
+                                {{ rtrim(rtrim(number_format($worker['hours'], 1), '0'), '.') ?: 0 }}<span>h</span>
                             </div>
-                            <div class="worker-shifts">{{ $worker['shifts'] }} {{ $worker['shifts'] === 1 ? 'shift' : 'shifts' }}</div>
+                            <div class="worker-shifts">
+                                {{ $worker['shifts'] }} {{ $worker['shifts'] === 1 ? 'shift' : 'shifts' }} last month
+                                @if ($worker['rank'])
+                                    · <strong>#{{ $worker['rank'] }}</strong>
+                                @endif
+                            </div>
 
                             <div class="worker-bar" role="img" aria-label="{{ $worker['percent'] }}% of top">
                                 <span style="width: {{ $worker['percent'] }}%"></span>
@@ -288,8 +356,7 @@
                     @endforeach
                 </div>
             @endif
-            </div>
-        </div>
+        </section>
         <!-- Top workers End -->
 
         <!-- Catering Calendar Start -->

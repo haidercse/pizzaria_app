@@ -119,10 +119,10 @@
                             </a>
                             <ul class="collapse">
                                 <li
-                                    class=" super-admin-only{{ request()->routeIs('shift-manager.index') ? 'active' : '' }}">
+                                    class=" super-admin-only {{ request()->routeIs('shift-manager.index') ? 'active' : '' }}">
                                     <a href="{{ route('shift-manager.index') }}">Shift Assign</a>
                                 </li>
-                                <li class=" super-admin-only{{ request()->routeIs('shift.show') ? 'active' : '' }}">
+                                <li class=" super-admin-only {{ request()->routeIs('shift.show') ? 'active' : '' }}">
                                     <a href="{{ route('shift.show') }}">Shift Overview</a>
                                 </li>
                             </ul>
@@ -282,7 +282,7 @@
                             Auth::user()->can('permissions.index') ||
                             Auth::user()->is_superadmin == 1)
                         <li
-                            class=" super-admin-only{{ request()->routeIs('permissions.index') || request()->routeIs('roles.index') || request()->routeIs('roles.create') || request()->routeIs('roles.edit') ? 'active' : '' }}">
+                            class=" super-admin-only {{ request()->routeIs('permissions.index') || request()->routeIs('roles.index') || request()->routeIs('roles.create') || request()->routeIs('roles.edit') ? 'active' : '' }}">
                             <a href="javascript:void(0)" aria-expanded="true">
                                 <span>Role & Permission</span>
                             </a>
@@ -358,3 +358,59 @@
     </div>
 </div>
 <!-- sidebar menu area end -->
+
+{{-- Page load e sidebar upore (Dashboard e) laf na diye, selected menu ta dekhabe --}}
+<style>
+    /* Position thik hoar age menu list lukano thake, tai "jhakka" dekha jay na */
+    .sidebar-menu .menu-inner.is-positioning { visibility: hidden; }
+    .sidebar-menu .menu-inner li.sidebar-current > a {
+        animation: sidebarCurrent 1.2s ease 1;
+    }
+    @keyframes sidebarCurrent {
+        0%   { box-shadow: inset 3px 0 0 #28a745, 0 0 0 0 rgba(40, 167, 69, .0); }
+        30%  { box-shadow: inset 3px 0 0 #28a745, 0 0 0 4px rgba(40, 167, 69, .25); }
+        100% { box-shadow: inset 3px 0 0 #28a745, 0 0 0 0 rgba(40, 167, 69, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .sidebar-menu .menu-inner li.sidebar-current > a { animation: none; }
+    }
+</style>
+<script>
+    // jQuery / slimScroll load hoar aage menu lukai, jate upore theke niche laf dekha na jay
+    (function () {
+        var inner = document.querySelector('.sidebar-menu .menu-inner');
+        if (inner && inner.querySelector('li.active')) inner.classList.add('is-positioning');
+    })();
+</script>
+@push('scripts')
+<script>
+    $(function () {
+        var $inner = $('.sidebar-menu .menu-inner');
+        if (!$inner.length) return;
+
+        // Sobcheye bhitorer active item (submenu thakle submenu er ta)
+        var $current = $inner.find('li.active').filter(function () {
+            return $(this).find('li.active').length === 0;
+        }).last();
+
+        function place() {
+            if ($current.length) {
+                $current.addClass('sidebar-current');
+                var top = $current.offset().top - $inner.offset().top + $inner.scrollTop();
+                var target = Math.max(0, top - ($inner.innerHeight() / 2) + ($current.outerHeight() / 2));
+
+                if ($.fn.slimScroll && $inner.parent().hasClass('slimScrollDiv')) {
+                    $inner.slimScroll({ scrollTo: target + 'px' });   // slimScroll er bar o thik jaygay jabe
+                } else {
+                    $inner.scrollTop(target);
+                }
+            }
+            $inner.removeClass('is-positioning');
+        }
+
+        // metisMenu submenu khule nile tarpor mapi (ek frame por)
+        requestAnimationFrame(function () { requestAnimationFrame(place); });
+        setTimeout(function () { $inner.removeClass('is-positioning'); }, 1500);   // failsafe
+    });
+</script>
+@endpush
