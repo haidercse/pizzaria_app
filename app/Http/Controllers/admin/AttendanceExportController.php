@@ -71,13 +71,39 @@ class AttendanceExportController extends Controller
         $book     = $this->exporter->build($data['restaurant'], $year, $month, $input);
         $fileName = $this->exporter->fileName($data['restaurant'], $year, $month);
 
-        return response()->streamDownload(function () use ($book) {
+        // Age temp file e likhi, tarpor pathai. Server e PHP warning / notice / faka space
+        // output e print hole file noshto ("file format is not valid") hoto; ekhon ta hoy na.
+        $tmp = tempnam(sys_get_temp_dir(), 'att');
+        ob_start();
+        try {
             $writer = new Xlsx($book);
             $writer->setPreCalculateFormulas(true); // cached value: phone / preview app eo total dekhabe
-            $writer->save('php://output');
-        }, $fileName, [
+            $writer->save($tmp);
+        } finally {
+            $stray = ob_get_clean(); // save er somoy je kichu print hoyeche, sob bad
+        }
+        $book->disconnectWorksheets();
+
+        if ($stray !== '' && $stray !== false) {
+            logger()->warning('Attendance xlsx: stray output while writing', ['output' => mb_substr($stray, 0, 500)]);
+        }
+
+        // Thik xlsx (zip) file kina check: shuru te "PK"
+        $head = @file_get_contents($tmp, false, null, 0, 2);
+        if ($head !== 'PK') {
+            @unlink($tmp);
+            abort(500, 'Excel file could not be created. Check storage/logs/laravel.log.');
+        }
+
+        // Ager je kono output buffer (faka space, BOM) muche dei
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+
+        return response()->download($tmp, $fileName, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        ]);
+            'Cache-Control' => 'no-store, no-cache',
+        ])->deleteFileAfterSend(true);
     }
 
     private function editorData(Request $request, string $restaurant): array
