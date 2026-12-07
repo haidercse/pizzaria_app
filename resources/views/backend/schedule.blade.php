@@ -300,3 +300,90 @@
 </section>
 </section>
 @endforeach
+{{-- ===== All locations: sob branch mile hours per week total ===== --}}
+@if (!filled($place ?? null) && $employeeSummaries->isNotEmpty())
+    @php
+        $hoursOf = fn ($shift) => (float) ($shift->hours ?? 0) > 0 ? (float) $shift->hours : (float) ($shift->calculated_hours ?? 0);
+        $weekTotals = $employees->map(function ($employee, $employeeId) use ($allShifts, $placeGroups, $normalisePlace, $hoursOf) {
+            $mine = $allShifts->filter(fn ($shift) => (string) $shift->employee_id === (string) $employeeId);
+            $perPlace = [];
+            foreach ($placeGroups as $group) {
+                $perPlace[$group['key']] = $mine->filter(fn ($shift) => $normalisePlace($shift->place ?? '') === $group['key'])->sum($hoursOf);
+            }
+            return [
+                'employee' => $employee,
+                'places' => $perPlace,
+                'shifts' => $mine->count(),
+                'total' => $mine->sum($hoursOf),
+            ];
+        })->sortByDesc('total')->values();
+        $placeTotals = collect($placeGroups)->mapWithKeys(fn ($group) => [$group['key'] => $weekTotals->sum(fn ($row) => $row['places'][$group['key']] ?? 0)]);
+        $grandTotal = $weekTotals->sum('total');
+        $maxTotal = max((float) $weekTotals->max('total'), 1);
+    @endphp
+    <style>
+        .week-total-card {
+            margin-bottom: 22px; padding: 14px; border: 1px solid #d8dee8; border-radius: 8px; background: #fff;
+            font: 13px Arial, Helvetica, sans-serif; color: #111;
+        }
+        .week-total-card__head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+        .week-total-card__title { margin: 0; font-size: 16px; font-weight: 700; color: #263238; }
+        .week-total-card__grand { padding: 3px 12px; border-radius: 999px; background: #e6f6ec; color: #1e7e34; font-weight: 700; }
+        .week-total-card__scroll { overflow-x: auto; }
+        .week-total-table { border-collapse: collapse; width: 100%; min-width: 420px; }
+        .week-total-table th, .week-total-table td { border: 1px solid #222; padding: 5px 8px; height: 26px; text-align: center; white-space: nowrap; }
+        .week-total-table thead th { background: #f1f3f5; font-weight: 700; }
+        .week-total-table .wt-name { text-align: left; font-weight: 700; }
+        .week-total-table .wt-zero { color: #adb5bd; }
+        .week-total-table .wt-total { font-weight: 700; background: #f8f9fa; min-width: 120px; }
+        .week-total-table .wt-bar { display: block; height: 4px; margin-top: 3px; border-radius: 999px; background: #e9ecef; overflow: hidden; }
+        .week-total-table .wt-bar span { display: block; height: 100%; background: #2f9e44; }
+        .week-total-table tfoot td { font-weight: 700; border-top: 2px solid #333; background: #eee; }
+    </style>
+    <section class="week-total-card">
+        <div class="week-total-card__head">
+            <h3 class="week-total-card__title">All Locations · Hours per Week Total ({{ $startDate->format('d M') }} – {{ $endDate->format('d M') }})</h3>
+            <span class="week-total-card__grand">{{ $formatHours($grandTotal) }} h total</span>
+        </div>
+        <div class="week-total-card__scroll">
+            <table class="week-total-table">
+                <thead>
+                    <tr>
+                        <th class="wt-name">Employee</th>
+                        @foreach ($placeGroups as $group)
+                            <th>{{ $group['label'] }}</th>
+                        @endforeach
+                        <th>Shifts</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($weekTotals as $row)
+                        <tr>
+                            <td class="wt-name" style="background: {{ $employeeColor($row['employee']) }}">{{ $row['employee']->name }}</td>
+                            @foreach ($placeGroups as $group)
+                                @php $h = $row['places'][$group['key']] ?? 0; @endphp
+                                <td class="{{ $h > 0 ? '' : 'wt-zero' }}">{{ $h > 0 ? $formatHours($h) : '–' }}</td>
+                            @endforeach
+                            <td>{{ $row['shifts'] }}</td>
+                            <td class="wt-total">
+                                {{ $formatHours($row['total']) }} h
+                                <span class="wt-bar"><span style="width: {{ round($row['total'] * 100 / $maxTotal) }}%"></span></span>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td class="wt-name">Total</td>
+                        @foreach ($placeGroups as $group)
+                            <td>{{ $formatHours($placeTotals[$group['key']] ?? 0) }}</td>
+                        @endforeach
+                        <td>{{ $weekTotals->sum('shifts') }}</td>
+                        <td>{{ $formatHours($grandTotal) }} h</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </section>
+@endif

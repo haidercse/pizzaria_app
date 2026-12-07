@@ -19,10 +19,12 @@
 
 <!-- ================= Charts ================= -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.2/Chart.min.js"></script>
+{{-- Highcharts kono page e use hoy na; duibar load hole "Highcharts error #16" dito, tai bad.
 <script src="https://code.highcharts.com/highcharts.js"></script>
 <script src="https://code.highcharts.com/modules/exporting.js"></script>
 <script src="https://code.highcharts.com/modules/export-data.js"></script>
 <script src="https://code.highcharts.com/modules/accessibility.js"></script>
+--}}
 <script src="https://cdn.zingchart.com/zingchart.min.js"></script>
 <script>
     zingchart.MODULESDIR = "https://cdn.zingchart.com/modules/";
