@@ -1148,7 +1148,8 @@
                 return `<div class="table-responsive"><table class="pattern-table"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
             }
 
-            $('.pattern-open-btn').on('click', function() {
+            // Sudhu shift pattern button (data-period ache) modal khulbe; Download Excel shudhu download
+            $('.pattern-open-btn[data-period]').on('click', function() {
                 const period = $(this).data('period') === 'current' ? 'current' : 'last';
 
                 $('#patternSearch').val('');

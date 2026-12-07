@@ -142,12 +142,19 @@ class WeeklyScheduleExporter
                 return $i === false ? 100 : $i;
             })->values();
 
-        $maxCol = 1;
+        // Sob branch er HOURS PER WEEK ek-i column e, sobcheye chowra grid er pore —
+        // na hole chhoto branch er table ta boro branch er Sunday column gulo chowra kore dey.
+        $widest = $places->map(function ($p) use ($shifts) {
+            $k = $this->placeKey($p);
+
+            return $shifts->filter(fn ($s) => $this->placeKey($s->place) === $k)->pluck('employee_id')->unique()->count();
+        })->max();
+        $hoursCol = 1 + count($days) * max($widest, 1) + 2;
+
         foreach ($places as $place) {
             $key = $this->placeKey($place);
             $locShifts = $shifts->filter(fn ($s) => $this->placeKey($s->place) === $key)->values();
-            [$row, $lastCol] = $this->buildLocation($sheet, $row, ucfirst($place), $locShifts, $days, $from, $to);
-            $maxCol = max($maxCol, $lastCol);
+            $row = $this->buildLocation($sheet, $row, ucfirst($place), $locShifts, $days, $from, $to, $hoursCol);
             $row += 2;
         }
 
@@ -158,8 +165,8 @@ class WeeklyScheduleExporter
             ->setFitToWidth(1)->setFitToHeight(0);
     }
 
-    /** Ek branch er grid + HOURS PER WEEK. Return: [porer row, sesh column] */
-    private function buildLocation(Worksheet $sheet, int $row, string $label, Collection $locShifts, array $days, Carbon $from, Carbon $to): array
+    /** Ek branch er grid + HOURS PER WEEK. Return: porer row */
+    private function buildLocation(Worksheet $sheet, int $row, string $label, Collection $locShifts, array $days, Carbon $from, Carbon $to, int $hoursCol): int
     {
         $employees = $locShifts->mapWithKeys(fn ($s) => [$s->employee_id => $s->employee])
             ->sortBy(fn ($e) => mb_strtolower($e->name ?? ''));
@@ -251,12 +258,14 @@ class WeeklyScheduleExporter
             $c = 2 + $i * $perDay;
             $sheet->getStyle($L($c) . $gridTop . ':' . $L($c) . $gridBottom)->getBorders()->getLeft()->setBorderStyle(Border::BORDER_MEDIUM);
         }
+        // Puro grid er chardike mota border (Sunday er dan dik o baki din er moto)
+        $sheet->getStyle($range)->getBorders()->getOutline()->setBorderStyle(Border::BORDER_MEDIUM);
         for ($c = 2; $c <= $lastCol; $c++) {
             $sheet->getColumnDimension($L($c))->setWidth(3.6);
         }
 
         // HOURS PER WEEK (grid er dane)
-        $hc = $lastCol + 2;
+        $hc = $hoursCol;
         $hr = $gridTop;
         $sheet->setCellValue($L($hc + 1) . $hr, 'HOURS PER WEEK');
         $sheet->getStyle($L($hc) . $hr . ':' . $L($hc + 1) . $hr)->getFont()->setBold(true);
@@ -272,10 +281,10 @@ class WeeklyScheduleExporter
         $sheet->getStyle($hRange)->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN);
         $sheet->getStyle($L($hc + 1) . $gridTop . ':' . $L($hc + 1) . $hr)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
         $sheet->getStyle($L($hc + 1) . ($gridTop + 1) . ':' . $L($hc + 1) . $hr)->getFont()->setBold(true);
-        $sheet->getColumnDimension($L($hc))->setWidth(max(14, $sheet->getColumnDimension($L($hc))->getWidth()));
+        $sheet->getColumnDimension($L($hc))->setWidth(20);
         $sheet->getColumnDimension($L($hc + 1))->setWidth(16);
 
-        return [$gridBottom + 1, $hc + 1];
+        return $gridBottom + 1;
     }
 
     /** Sob branch mile: Employee | Nusle | Andel | Event | Shifts | Total */
