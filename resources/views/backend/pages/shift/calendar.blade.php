@@ -149,6 +149,18 @@
             box-shadow: 0 6px 16px rgba(37, 99, 235, .32);
         }
 
+        .pattern-open-btn.pattern-excel-btn {
+            background: linear-gradient(135deg, #1d6f42, #107c41);
+            box-shadow: 0 4px 12px rgba(16, 124, 65, .25);
+        }
+
+        .pattern-open-btn.pattern-excel-btn:hover,
+        .pattern-open-btn.pattern-excel-btn:focus {
+            color: #fff;
+            text-decoration: none;
+            box-shadow: 0 6px 16px rgba(16, 124, 65, .32);
+        }
+
         .pattern-modal-header.is-current {
             background: linear-gradient(135deg, #2563eb, #4f46e5);
         }
@@ -512,7 +524,31 @@
                     This month shift pattern
                     <span class="pattern-open-month">({{ \Carbon\Carbon::parse($selectedMonth . '-01')->format('M Y') }})</span>
                 </button>
+                <a href="{{ route('shift-manager.schedule-excel', ['month' => $selectedMonth]) }}"
+                    class="btn btn-sm pattern-open-btn pattern-excel-btn" id="scheduleExcelBtn"
+                    title="Every week of the selected month as its own Excel tab">
+                    <i class="fa fa-file-excel-o"></i>
+                    Download Excel
+                    <span class="pattern-open-month" id="scheduleExcelMonth">({{ \Carbon\Carbon::parse($selectedMonth . '-01')->format('M Y') }})</span>
+                </a>
             </div>
+            <script>
+                // Date picker e ja select ache sei mash er Excel download hobe
+                document.getElementById('scheduleExcelBtn').addEventListener('click', function (e) {
+                    var m = document.getElementById('monthFilter').value || document.getElementById('selectedMonth').value;
+                    if (m) {
+                        e.preventDefault();
+                        window.location.href = "{{ route('shift-manager.schedule-excel') }}?month=" + encodeURIComponent(m);
+                    }
+                });
+                document.getElementById('monthFilter').addEventListener('change', function () {
+                    var p = (this.value || '').split('-');
+                    if (p.length === 2) {
+                        var names = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+                        document.getElementById('scheduleExcelMonth').textContent = '(' + names[+p[1] - 1] + ' ' + p[0] + ')';
+                    }
+                });
+            </script>
         </div>
         <div class="mb-3">
             <div id="weekButtons" class="d-flex flex-wrap gap-2"></div>

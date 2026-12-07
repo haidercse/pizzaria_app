@@ -7,6 +7,7 @@ use App\Models\EmployeeAvailability;
 use App\Models\EmployeeCheckout;
 use App\Models\ShiftAssignment;
 use App\Models\User;
+use App\Models\WeeklyScheduleExporter;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -434,6 +435,41 @@ class ShiftManagerController extends Controller
             'monthlyTotal',
             'todayDate'
         ));
+    }
+
+    /**
+     * Manager page "Download Excel": select kora mash er prottek week er jonno ekta tab
+     * (Week 1, Week 2 ...), protita tab "All locations" schedule modal er moto, tarikh soho.
+     */
+    public function scheduleExcel(Request $request, WeeklyScheduleExporter $exporter)
+    {
+        $request->validate(['month' => 'nullable|date_format:Y-m']);
+        $month = Carbon::createFromFormat('Y-m-d', ($request->input('month') ?: now()->format('Y-m')) . '-01')->startOfDay();
+
+        $book = $exporter->build($month);
+        $tmp = tempnam(sys_get_temp_dir(), 'sched');
+
+        // Temp file e likhi; kono stray output (warning / BOM) jeno file e na dhoke
+        ob_start();
+        (new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($book))->save($tmp);
+        if (ob_get_clean() !== '') {
+            logger()->warning('Schedule xlsx: stray output while writing');
+        }
+        $book->disconnectWorksheets();
+
+        $fh = fopen($tmp, 'rb');
+        $magic = fread($fh, 2);
+        fclose($fh);
+        abort_unless($magic === 'PK', 500, 'Excel file could not be generated.');
+
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+
+        return response()->download($tmp, $exporter->fileName($month), [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Cache-Control' => 'no-store, no-cache',
+        ])->deleteFileAfterSend(true);
     }
 
     public function schedule(Request $request)

@@ -108,6 +108,7 @@ Route::middleware('auth')->group(function () {
         ->name('shift.week.overview');
     Route::get('/shift-manager/ajax/{date}', [ShiftManagerController::class, 'ajaxLoad'])->name('shift-manager.ajax');
     Route::get('/shift-manager/shift-pattern', [ShiftManagerController::class, 'shiftPattern'])->name('shift-manager.pattern');
+    Route::get('/shift-manager/schedule-excel', [ShiftManagerController::class, 'scheduleExcel'])->name('shift-manager.schedule-excel');
     Route::post('/shift/save', [ShiftManagerController::class, 'save'])->name('shift.save');
     Route::post('/shift/delete', [ShiftManagerController::class, 'delete'])->name('shift.delete');
 
