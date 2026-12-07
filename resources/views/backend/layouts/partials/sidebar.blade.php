@@ -302,6 +302,28 @@
                     @endif
 
 
+                    @can('settings.access')
+                        <li
+                            class="super-admin-only {{ request()->routeIs('attendance.pizza-punk') || request()->routeIs('attendance.vintage') || request()->routeIs('settings.system') ? 'active' : '' }}">
+                            <a href="javascript:void(0)" aria-expanded="true">
+                                <span>Settings</span>
+                            </a>
+                            <ul class="collapse">
+                                <li class="{{ request()->routeIs('attendance.pizza-punk') ? 'active' : '' }}">
+                                    <a href="{{ route('attendance.pizza-punk') }}">Pizza Punk</a>
+                                </li>
+                                <li class="{{ request()->routeIs('attendance.vintage') ? 'active' : '' }}">
+                                    <a href="{{ route('attendance.vintage') }}">Vintage Pizza</a>
+                                </li>
+                                @if (Route::has('settings.system'))
+                                    <li class="{{ request()->routeIs('settings.system') ? 'active' : '' }}">
+                                        <a href="{{ route('settings.system') }}">System &amp; Cache</a>
+                                    </li>
+                                @endif
+                            </ul>
+                        </li>
+                    @endcan
+
                     <li class="{{ request()->routeIs('profile') ? 'active' : '' }}">
                         <a class="{{ request()->routeIs('profile') ? 'active' : '' }}" href="{{ route('profile') }}"
                             aria-expanded="true">

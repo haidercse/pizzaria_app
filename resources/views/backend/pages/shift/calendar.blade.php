@@ -28,6 +28,468 @@
         .week-overview-modal.branch-andel .shift-row {
             background: #fff3cd;
         }
+
+        /* ===== Shift pattern: name hover tooltip + modal ===== */
+        .emp-name {
+            cursor: help;
+            font-weight: 600;
+            border-bottom: 1px dashed #94a3b8;
+            transition: color .15s ease, border-color .15s ease;
+        }
+
+        .emp-name:hover,
+        .emp-name:focus {
+            outline: none;
+            color: #198754;
+            border-bottom-color: #198754;
+        }
+
+        .emp-pattern-tip {
+            position: absolute;
+            z-index: 1080;
+            width: 250px;
+            padding: 12px 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            background: #fff;
+            color: #1f2937;
+            font-size: .8rem;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, .16);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(4px);
+            transition: opacity .16s ease, transform .16s ease, visibility .16s;
+            pointer-events: none;
+        }
+
+        .emp-pattern-tip.is-visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .tip-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .tip-head strong {
+            font-size: .86rem;
+        }
+
+        .tip-head small,
+        .tip-empty {
+            color: #64748b;
+        }
+
+        .tip-row {
+            margin-top: 7px;
+        }
+
+        .tip-row-label {
+            display: flex;
+            justify-content: space-between;
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+        }
+
+        .tip-bar,
+        .pattern-bar {
+            height: 6px;
+            margin-top: 4px;
+            border-radius: 999px;
+            background: #eef2f6;
+            overflow: hidden;
+        }
+
+        .tip-bar span,
+        .pattern-bar span {
+            display: block;
+            height: 100%;
+            border-radius: 999px;
+        }
+
+        .pattern-open-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 14px;
+            border: 0;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #198754, #0f766e);
+            color: #fff;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(25, 135, 84, .25);
+            transition: transform .15s ease, box-shadow .15s ease;
+        }
+
+        .pattern-open-btn:hover,
+        .pattern-open-btn:focus {
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(25, 135, 84, .32);
+        }
+
+        .pattern-btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .pattern-open-btn.pattern-open-current {
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, .25);
+        }
+
+        .pattern-open-btn.pattern-open-current:hover,
+        .pattern-open-btn.pattern-open-current:focus {
+            box-shadow: 0 6px 16px rgba(37, 99, 235, .32);
+        }
+
+        .pattern-modal-header.is-current {
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+        }
+
+        .pattern-open-month {
+            opacity: .85;
+            font-weight: 500;
+        }
+
+        .pattern-modal-dialog {
+            max-width: 1100px;
+            width: 95vw;
+        }
+
+        .pattern-modal-content {
+            border: 0;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .pattern-modal-header {
+            background: linear-gradient(135deg, #198754, #0f766e);
+            color: #fff;
+            border-bottom: 0;
+        }
+
+        .pattern-modal-header .close {
+            color: #fff;
+            opacity: .85;
+            text-shadow: none;
+        }
+
+        .pattern-subtitle {
+            opacity: .85;
+        }
+
+        .pattern-modal-body {
+            max-height: 72vh;
+            overflow: auto;
+            background: #f8fafc;
+        }
+
+        .pattern-table {
+            width: 100%;
+            min-width: 760px;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            font-size: .84rem;
+        }
+
+        .pattern-table th {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            padding: 10px 8px;
+            background: #f1f5f9;
+            color: #475569;
+            font-size: .74rem;
+            font-weight: 700;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: .03em;
+            white-space: nowrap;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .pattern-table th:first-child,
+        .pattern-table td:first-child {
+            text-align: left;
+            padding-left: 14px;
+        }
+
+        .pattern-shift-pill {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            text-transform: none;
+            letter-spacing: 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pattern-table td {
+            padding: 9px 8px;
+            text-align: center;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+            transition: background-color .15s ease;
+        }
+
+        .pattern-table tbody tr:hover td {
+            filter: brightness(.97);
+        }
+
+        .pattern-table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .pattern-emp {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .pattern-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .pattern-pct {
+            display: block;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pattern-count {
+            display: block;
+            font-size: .7rem;
+            opacity: .75;
+        }
+
+        .pattern-zero {
+            color: #cbd5e1;
+        }
+
+        .pattern-top {
+            box-shadow: inset 0 0 0 2px rgba(15, 23, 42, .18);
+            border-radius: 8px;
+        }
+
+        .pattern-total {
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pattern-total small {
+            display: block;
+            font-weight: 500;
+            color: #64748b;
+        }
+
+        .pattern-msg {
+            padding: 40px 10px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .emp-pattern-tip,
+            .pattern-open-btn {
+                transition: none;
+            }
+        }
+
+        /* Start / End / Predefined Shift dropdown: smooth design */
+        #shiftTable td {
+            vertical-align: middle;
+        }
+
+        #shiftTable select.start-time,
+        #shiftTable select.end-time,
+        #shiftTable select.predefined-shift {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            width: 100%;
+            min-width: 96px;
+            height: 36px;
+            padding: 6px 32px 6px 12px;
+            border: 1px solid #d5dbe3;
+            border-radius: 10px;
+            background-color: #fff;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%2364748b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 11px center;
+            background-size: 12px;
+            color: #1f2937;
+            font-size: .875rem;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.4;
+            cursor: pointer;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+            transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease, transform .18s ease;
+        }
+
+        #shiftTable select.predefined-shift {
+            min-width: 140px;
+            font-weight: 500;
+            color: #475569;
+        }
+
+        #shiftTable select.start-time:hover,
+        #shiftTable select.end-time:hover,
+        #shiftTable select.predefined-shift:hover {
+            border-color: #94a3b8;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, .08);
+        }
+
+        #shiftTable select.start-time:focus,
+        #shiftTable select.end-time:focus,
+        #shiftTable select.predefined-shift:focus {
+            outline: none;
+            border-color: #198754;
+            box-shadow: 0 0 0 3px rgba(25, 135, 84, .18);
+        }
+
+        /* Save hocche / save hoye geche feedback */
+        #shiftTable tr.is-saving select.start-time,
+        #shiftTable tr.is-saving select.end-time,
+        #shiftTable tr.is-saving select.predefined-shift {
+            background-color: #f8fafc;
+            opacity: .75;
+            cursor: progress;
+        }
+
+        #shiftTable tr.is-saved select.start-time,
+        #shiftTable tr.is-saved select.end-time {
+            animation: shiftSavedFlash 1.1s ease;
+        }
+
+        @keyframes shiftSavedFlash {
+            0% {
+                border-color: #198754;
+                box-shadow: 0 0 0 4px rgba(25, 135, 84, .28);
+                background-color: #ecfdf3;
+            }
+
+            100% {
+                border-color: #d5dbe3;
+                box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+                background-color: #fff;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #shiftTable select.start-time,
+            #shiftTable select.end-time,
+            #shiftTable select.predefined-shift {
+                transition: none;
+            }
+
+            #shiftTable tr.is-saved select.start-time,
+            #shiftTable tr.is-saved select.end-time {
+                animation: none;
+            }
+        }
+
+        /* Preferred time badge: unavailable = lal, baki = sobuj */
+        #shiftTable td.pref-cell {
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        #shiftTable td.pref-unavailable-cell {
+            background-color: #fff1f0 !important;
+        }
+
+        .pref-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            font-size: .8rem;
+            font-weight: 600;
+            line-height: 1.2;
+            letter-spacing: .01em;
+        }
+
+        .pref-badge.pref-available {
+            background: #dcfce7;
+            border-color: #86efac;
+            color: #166534;
+        }
+
+        .pref-badge.pref-unavailable {
+            background: #fee2e2;
+            border-color: #f87171;
+            color: #b91c1c;
+            text-transform: uppercase;
+            font-size: .74rem;
+            letter-spacing: .04em;
+        }
+
+        .pref-badge.pref-none {
+            background: #f1f3f5;
+            border-color: #dee2e6;
+            color: #6c757d;
+        }
+
+        /* All Shifts page er "View schedule" modal er moto size */
+        .schedule-modal-dialog {
+            max-width: 1400px;
+            width: 95vw;
+        }
+
+        .schedule-modal-content {
+            height: 80vh;
+        }
+
+        .schedule-modal-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-x: hidden;
+            overflow-y: auto;
+            padding: .6rem;
+        }
+
+        @media (max-width: 767.98px) {
+            #weekModal .schedule-modal-dialog {
+                height: 100%;
+                margin: 0;
+                max-width: none;
+                width: 100%;
+            }
+
+            #weekModal .schedule-modal-content {
+                border: 0;
+                border-radius: 0;
+                height: 100vh;
+                height: 100dvh;
+            }
+
+            #weekModal .modal-header {
+                flex: 0 0 auto;
+                padding: .5rem .75rem;
+            }
+
+            #weekModal .schedule-modal-body {
+                padding: .35rem;
+            }
+        }
     </style>
 @endpush
 
@@ -39,6 +501,18 @@
             <label for="monthFilter">Select Month:</label>
             <input type="month" id="monthFilter" class="form-control" value="{{ $selectedMonth }}">
             <input type="hidden" id="selectedMonth" value="{{ $selectedMonth }}">
+            <div class="pattern-btn-group mt-2">
+                <button type="button" class="btn btn-sm pattern-open-btn" data-period="last">
+                    <i class="fa fa-pie-chart"></i>
+                    Last month shift pattern
+                    <span class="pattern-open-month">({{ \Carbon\Carbon::parse($selectedMonth . '-01')->subMonthNoOverflow()->format('M Y') }})</span>
+                </button>
+                <button type="button" class="btn btn-sm pattern-open-btn pattern-open-current" data-period="current">
+                    <i class="fa fa-calendar-check-o"></i>
+                    This month shift pattern
+                    <span class="pattern-open-month">({{ \Carbon\Carbon::parse($selectedMonth . '-01')->format('M Y') }})</span>
+                </button>
+            </div>
         </div>
         <div class="mb-3">
             <div id="weekButtons" class="d-flex flex-wrap gap-2"></div>
@@ -77,7 +551,6 @@
                     <th>Start</th>
                     <th>End</th>
                     <th>Predefined Shift</th>
-                    <th>Employee Availability</th>
                     <th>Hours</th>
                     <th>Total Hours</th>
                     <th>Place</th>
@@ -93,10 +566,8 @@
                             ->first();
                     @endphp
                     <tr>
-                        <td>{{ $emp->name }}</td>
-                        <td class="{{ $availability?->preferred_time === 'unavailable' ? 'table-danger text-danger fw-bold' : '' }}">
-                            {{ $availability?->preferred_time ?? 'N/A' }}
-                        </td>
+                        <td><span class="emp-name" tabindex="0" data-id="{{ $emp->id }}">{{ $emp->name }}</span></td>
+                        @include('backend.pages.shift.partials.preferred-time', ['availability' => $availability])
                         <td>
                             <select name="start_time[]" class="form-select start-time" data-id="{{ $emp->id }}">
                                 @for ($h = 0; $h < 24; $h++)
@@ -136,13 +607,6 @@
                                 <option value="11:00-22:00">11:00 - 22:00</option>
                                 <option value="11:30-22:00">11:30 - 22:00</option>
                             </select>
-                        </td>
-                        <td class="assigned-time">
-                            @if ($availability)
-                                {{ $availability->user_start_time }} - {{ $availability->user_end_time }}
-                            @else
-                                00:00 - N/A
-                            @endif
                         </td>
                         <td class="hours">{{ $availability?->hours ?? 0 }}</td>
                         <td class="total-hours">{{ $emp->total_hours ?? 0 }}</td>
@@ -187,19 +651,45 @@
         </div>
     </div>
 
+    {{-- Last month shift pattern (predefined shift onujayi %) --}}
+    <div class="modal fade" id="patternModal" tabindex="-1" role="dialog" aria-labelledby="patternModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered pattern-modal-dialog" role="document">
+            <div class="modal-content pattern-modal-content">
+                <div class="modal-header pattern-modal-header">
+                    <div>
+                        <h5 class="modal-title mb-0" id="patternModalTitle">Shift pattern</h5>
+                        <small class="pattern-subtitle">Koto % shift kon predefined time e hoyeche</small>
+                    </div>
+                    <button type="button" class="close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body pattern-modal-body">
+                    <input type="text" id="patternSearch" class="form-control form-control-sm mb-3" placeholder="Search employee...">
+                    <div id="patternModalContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Name hover tooltip --}}
+    <div id="empPatternTip" class="emp-pattern-tip" role="tooltip" aria-hidden="true"></div>
+
     <div class="modal fade" id="weekModal" tabindex="-1">
-        <div class="modal-dialog modal-xl">
-            <div class="modal-content week-overview-modal">
+        <div class="modal-dialog modal-dialog-centered schedule-modal-dialog">
+            <div class="modal-content week-overview-modal schedule-modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">Weekly Overview</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
 
-                <div class="modal-body">
+                <div class="modal-body schedule-modal-body">
 
                     <div class="mb-3 text-center">
+                        <button class="btn btn-primary branch-btn" data-branch="">All locations</button>
                         <button class="btn btn-success branch-btn" data-branch="nusle">Nusle</button>
                         <button class="btn btn-warning branch-btn" data-branch="andel">Andel</button>
+                        <button class="btn btn-info branch-btn" data-branch="event">Event</button>
                     </div>
 
                     <div id="weekOverviewContent">
@@ -283,7 +773,7 @@
                 $('#shiftTable').html(`
                 <tbody>
                     <tr>
-                        <td colspan="8" class="text-center">
+                        <td colspan="9" class="text-center">
                             <div class="spinner-border text-primary"></div>
                             Loading shifts...
                         </td>
@@ -294,11 +784,12 @@
                 $.get("{{ url('shift-manager/ajax') }}/" + date, function(data) {
                     $('#shiftTable').replaceWith(data);
                     updateHours();
+                    highlightAssignedRows();
                 }).fail(function() {
                     $('#shiftTable').html(`
                     <tbody>
                         <tr>
-                            <td colspan="8" class="text-center text-danger">Error loading shifts</td>
+                            <td colspan="9" class="text-center text-danger">Error loading shifts</td>
                         </tr>
                     </tbody>
                 `);
@@ -356,6 +847,8 @@
                 let row = $(this).closest('tr');
                 let employeeId = $(this).data('id');
 
+                row.removeClass('is-saved').addClass('is-saving');
+
                 $.ajax({
                     url: "{{ route('shift.save') }}",
                     method: "POST",
@@ -364,7 +857,7 @@
                         employee_id: employeeId,
                         start_time: row.find('.start-time').val(),
                         end_time: row.find('.end-time').val(),
-                        preferred_time: row.find('td:nth-child(2)').text(),
+                        preferred_time: (row.find('.pref-cell').attr('data-preferred') || row.find('td:nth-child(2)').text()).trim(),
                         hours: row.find('.hours').text(),
                         date: row.closest('table').data('date'),
                         place: row.find('.place').val(),
@@ -373,18 +866,32 @@
                     success: function(res) {
                         if (res.success) {
                             row.find('.hours').text(res.hours);
-                            row.find('.total-hours').text(res.total_hours);
-                            row.find('.assigned-time').text(res.user_start_time + ' - ' + res
-                                .user_end_time);
+                            // Mash er total (server theke, save er sathe sathe)
+                            row.find('.total-hours').text(formatHours(res.total_hours));
                             row.find('.start-time').val(res.start_time);
                             row.find('.end-time').val(res.end_time);
                             row.find('.place').val(res.place)
                                 .removeClass('place-nusle place-andel place-event')
                                 .addClass('place-' + res.place);
+                            highlightAssignedRows();
+
+                            // chhoto sobuj flash: save hoye geche
+                            void row[0].offsetWidth;
+                            row.addClass('is-saved');
+                            setTimeout(function() { row.removeClass('is-saved'); }, 1200);
                         }
+                    },
+                    complete: function() {
+                        row.removeClass('is-saving');
                     }
                 });
             });
+
+            // 11.00 -> 11, 7.50 -> 7.5
+            function formatHours(value) {
+                const n = parseFloat(value);
+                return Number.isFinite(n) ? String(Math.round(n * 100) / 100) : '0';
+            }
 
             // =============================
             // Delete shift
@@ -461,6 +968,178 @@
             highlightAssignedRows();
 
             // =============================
+            // LAST MONTH SHIFT PATTERN (hover tooltip + modal)
+            // Ek request e sob employee er data; mash onujayi browser e cache,
+            // tai hover korle protibar server e jay na.
+            // =============================
+            const PATTERN_URL = @json(route('shift-manager.pattern'));
+            // Prottek predefined shift er alada soft rong (hue)
+            const PATTERN_HUES = {
+                '11:00-16:00': 38,
+                '15:00-22:00': 228,
+                '16:00-22:00': 268,
+                '11:00-22:00': 160,
+                '11:30-22:00': 199,
+                'Other': 215
+            };
+            const patternCache = {};
+
+            function escHtml(s) {
+                return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            }
+
+            function shiftLabel(key) {
+                return key === 'Other' ? 'Other' : key.replace('-', ' - ');
+            }
+
+            function hueOf(key) {
+                return PATTERN_HUES[key] ?? 215;
+            }
+
+            // period: 'last' = ager mash (hover tooltip o eta), 'current' = date picker er mash
+            function loadPattern(force, period) {
+                period = period || 'last';
+                const month = $('#selectedMonth').val();
+                const key = month + ':' + period;
+                if (force || !patternCache[key]) {
+                    patternCache[key] = $.getJSON(PATTERN_URL, { month: month, period: period });
+                    patternCache[key].fail(function() { delete patternCache[key]; });
+                }
+                return patternCache[key];
+            }
+
+            // ---- Hover tooltip ----
+            const tip = $('#empPatternTip');
+            let tipTarget = null;
+
+            function positionTip(el) {
+                const r = el.getBoundingClientRect();
+                const tipW = tip.outerWidth();
+                let left = r.left + window.scrollX;
+                left = Math.min(left, window.scrollX + document.documentElement.clientWidth - tipW - 12);
+                tip.css({ top: r.bottom + window.scrollY + 8, left: Math.max(12, left) });
+            }
+
+            function renderTip(emp, label) {
+                let html = `<div class="tip-head"><strong>${escHtml(emp.name)}</strong><small>${escHtml(label)}</small></div>`;
+                if (!emp.total) {
+                    return html + '<div class="tip-empty">No shifts last month</div>';
+                }
+                html += `<small class="tip-empty">${emp.total} shifts · ${emp.hours} h</small>`;
+                Object.keys(emp.counts)
+                    .filter(k => emp.counts[k] > 0)
+                    .sort((a, b) => emp.counts[b] - emp.counts[a])
+                    .forEach(k => {
+                        const p = emp.percents[k];
+                        html += `<div class="tip-row">
+                            <div class="tip-row-label"><span>${shiftLabel(k)}</span><span>${p}% <small class="text-muted">(${emp.counts[k]})</small></span></div>
+                            <div class="tip-bar"><span style="width:${p}%;background:hsl(${hueOf(k)},70%,55%)"></span></div>
+                        </div>`;
+                    });
+                return html;
+            }
+
+            function showTip(el) {
+                tipTarget = el;
+                const id = String($(el).data('id'));
+                tip.html('<div class="tip-empty"><span class="spinner-border spinner-border-sm"></span> Loading...</div>');
+                positionTip(el);
+                tip.addClass('is-visible').attr('aria-hidden', 'false');
+
+                loadPattern(false).done(function(res) {
+                    if (tipTarget !== el) return;
+                    const emp = res.employees.find(e => String(e.id) === id);
+                    tip.html(emp ? renderTip(emp, res.label) : '<div class="tip-empty">No data</div>');
+                    positionTip(el);
+                }).fail(function() {
+                    if (tipTarget === el) tip.html('<div class="tip-empty">Could not load data</div>');
+                });
+            }
+
+            function hideTip() {
+                tipTarget = null;
+                tip.removeClass('is-visible').attr('aria-hidden', 'true');
+            }
+
+            $(document).on('mouseenter focus', '.emp-name', function() { showTip(this); });
+            $(document).on('mouseleave blur', '.emp-name', hideTip);
+            $(window).on('scroll resize', hideTip);
+
+            // ---- Modal table ----
+            function renderPatternTable(res) {
+                const keys = res.shifts;
+                let head = '<tr><th>Employee</th>';
+                keys.forEach(k => {
+                    const h = hueOf(k);
+                    head += `<th><span class="pattern-shift-pill" style="background:hsl(${h},75%,93%);color:hsl(${h},55%,30%)">${shiftLabel(k)}</span></th>`;
+                });
+                head += '<th>Total</th><th>Most often</th></tr>';
+
+                let body = '';
+                res.employees.forEach(emp => {
+                    const topKey = emp.total
+                        ? keys.reduce((best, k) => (emp.counts[k] > emp.counts[best] ? k : best), keys[0])
+                        : null;
+
+                    body += `<tr data-name="${escHtml(emp.name.toLowerCase())}">
+                        <td><div class="pattern-emp"><span class="pattern-dot" style="background:${escHtml(emp.color)}"></span>${escHtml(emp.name)}</div></td>`;
+
+                    keys.forEach(k => {
+                        const p = emp.percents[k];
+                        const c = emp.counts[k];
+                        const h = hueOf(k);
+                        if (!c) {
+                            body += '<td><span class="pattern-zero">–</span></td>';
+                            return;
+                        }
+                        // Percent onujayi rong gara hoy (smooth)
+                        const alpha = (0.12 + (p / 100) * 0.55).toFixed(2);
+                        body += `<td style="background:hsla(${h},70%,55%,${alpha});color:hsl(${h},60%,${p >= 60 ? 18 : 25}%)">
+                            <div class="${k === topKey ? 'pattern-top' : ''}">
+                                <span class="pattern-pct">${p}%</span>
+                                <span class="pattern-count">${c} shift${c > 1 ? 's' : ''}</span>
+                            </div>
+                        </td>`;
+                    });
+
+                    body += `<td class="pattern-total">${emp.total}<small>${emp.hours} h</small></td>`;
+                    body += topKey
+                        ? `<td><span class="pattern-shift-pill" style="background:hsl(${hueOf(topKey)},70%,45%);color:#fff">${shiftLabel(topKey)} (${emp.percents[topKey]}%)</span></td>`
+                        : '<td><span class="pattern-zero">No shifts</span></td>';
+                    body += '</tr>';
+                });
+
+                return `<div class="table-responsive"><table class="pattern-table"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+            }
+
+            $('.pattern-open-btn').on('click', function() {
+                const period = $(this).data('period') === 'current' ? 'current' : 'last';
+
+                $('#patternSearch').val('');
+                $('.pattern-modal-header').toggleClass('is-current', period === 'current');
+                $('#patternModalTitle').text(period === 'current' ? 'This month shift pattern' : 'Last month shift pattern');
+                $('#patternModalContent').html('<div class="pattern-msg"><div class="spinner-border text-success" role="status"></div></div>');
+                $('#patternModal').modal('show');
+
+                // Modal khulle sob somoy fresh data
+                loadPattern(true, period).done(function(res) {
+                    $('#patternModalTitle').text((period === 'current' ? 'This month' : 'Last month') + ' shift pattern — ' + res.label);
+                    $('#patternModalContent').html(res.employees.length
+                        ? renderPatternTable(res)
+                        : '<div class="pattern-msg">No active employees.</div>');
+                }).fail(function() {
+                    $('#patternModalContent').html('<div class="alert alert-danger mb-0">Could not load the shift pattern. Please try again.</div>');
+                });
+            });
+
+            $('#patternSearch').on('input', function() {
+                const q = $(this).val().toLowerCase().trim();
+                $('#patternModalContent tbody tr').each(function() {
+                    $(this).toggle(!q || String($(this).data('name')).indexOf(q) > -1);
+                });
+            });
+
+            // =============================
             // WEEK BUTTON CLICK
             // =============================
             let selectedWeek = {
@@ -474,6 +1153,9 @@
                 selectedWeek.end = $(this).data('end');
                 selectedWeek.number = $(this).data('week-number');
 
+                $('.week-overview-modal').removeClass('branch-nusle branch-andel');
+                $('#weekModal .modal-title').text('Week ' + selectedWeek.number + ' Schedule');
+                $('#weekOverviewContent').html('<div class="text-center">Select branch...</div>');
                 $('#weekModal').modal('show');
             });
 
@@ -487,22 +1169,26 @@
                     return;
                 }
 
-                let branch = $(this).data('branch');
-                let branchLabel = branch.charAt(0).toUpperCase() + branch.slice(1);
+                let branch = String($(this).data('branch') || '');
+                let branchLabel = branch ? branch.charAt(0).toUpperCase() + branch.slice(1) : 'All Locations';
                 $('.week-overview-modal')
                     .removeClass('branch-nusle branch-andel')
-                    .addClass('branch-' + branch);
-                $('#weekModal .modal-title').text(branchLabel + ' Weekly Overview');
+                    .addClass(branch ? 'branch-' + branch : '');
+                $('#weekModal .modal-title').text(
+                    branchLabel + ' Schedule — Week ' + selectedWeek.number + ' (' +
+                    moment(selectedWeek.start).format('DD MMM') + ' - ' + moment(selectedWeek.end).format('DD MMM') + ')'
+                );
 
-                $('#weekOverviewContent').html('<div class="spinner-border"></div>');
+                $('#weekOverviewContent').html('<div class="text-center py-5"><div class="spinner-border text-primary" role="status"></div></div>');
 
-                $.get("{{ route('shift.week.overview') }}", {
+                // All Shifts page er "View schedule" er eki Excel-style view
+                $.get("{{ route('shift.schedule') }}", {
                     start_date: selectedWeek.start,
-                    end_date: selectedWeek.end,
-                    branch: branch,
-                    week_number: selectedWeek.number
+                    place: branch
                 }, function(res) {
                     $('#weekOverviewContent').html(res);
+                }).fail(function() {
+                    $('#weekOverviewContent').html('<div class="alert alert-danger mb-0">Could not load the schedule. Please try again.</div>');
                 });
             });
 
@@ -518,11 +1204,13 @@
             let container = $('#weekButtons');
             container.empty();
 
-            let current = start.clone().startOf('week').add(1, 'day');
+            // Mash er 1 tarikh je week e pore tar Monday theke shuru (ISO week: Monday - Sunday),
+            // jate Sunday diye shuru howa mash er prothom din o kono week e pore
+            let current = start.clone().startOf('isoWeek');
 
             let weekIndex = 1;
 
-            while (current.isBefore(end)) {
+            while (current.isSameOrBefore(end, 'day')) {
                 let weekStart = current.clone();
                 let weekEnd = current.clone().add(6, 'days');
 

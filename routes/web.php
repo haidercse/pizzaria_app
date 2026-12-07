@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\admin\AdminController;
+use App\Http\Controllers\admin\AttendanceExportController;
 use App\Http\Controllers\admin\AuthController;
 use App\Http\Controllers\admin\CheckoutController;
 use App\Http\Controllers\admin\DayTaskController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\admin\PizzaDoughController;
 use App\Http\Controllers\admin\PrepsController;
 use App\Http\Controllers\admin\RolePermissionController;
 use App\Http\Controllers\admin\ShiftManagerController;
+use App\Http\Controllers\admin\SystemSettingsController;
 use App\Http\Controllers\admin\TaskController;
 use App\Http\Controllers\admin\TestController;
 use App\Http\Controllers\admin\UserController;
@@ -44,6 +46,7 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('users', UserController::class);
     Route::patch('/users/{user}/color', [UserController::class, 'updateColor'])->name('users.color');
+    Route::patch('/users/{user}/status', [UserController::class, 'updateStatus'])->name('users.status');
     Route::post('/users/{id}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset.password');
 
     //profile route
@@ -104,6 +107,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/shift-manager/week-overview', [ShiftManagerController::class, 'weekOverview'])
         ->name('shift.week.overview');
     Route::get('/shift-manager/ajax/{date}', [ShiftManagerController::class, 'ajaxLoad'])->name('shift-manager.ajax');
+    Route::get('/shift-manager/shift-pattern', [ShiftManagerController::class, 'shiftPattern'])->name('shift-manager.pattern');
     Route::post('/shift/save', [ShiftManagerController::class, 'save'])->name('shift.save');
     Route::post('/shift/delete', [ShiftManagerController::class, 'delete'])->name('shift.delete');
 
@@ -175,6 +179,21 @@ Route::middleware('auth')->group(function () {
         Route::get('permissions', [PermissionController::class, 'index'])->name('permissions.index');
         Route::post('permissions/store-or-update', [PermissionController::class, 'storeOrUpdate'])->name('permissions.storeOrUpdate');
         Route::delete('permissions/{id}', [PermissionController::class, 'destroy'])->name('permissions.destroy');
+    });
+
+    // Settings: HPP / DPP docházka (sudhu settings.access gate er user)
+    Route::prefix('settings/attendance')->middleware('can:settings.access')->group(function () {
+        Route::get('/pizza-punk', [AttendanceExportController::class, 'pizzaPunk'])->name('attendance.pizza-punk');
+        Route::get('/vintage', [AttendanceExportController::class, 'vintage'])->name('attendance.vintage');
+        Route::post('/download', [AttendanceExportController::class, 'download'])->name('attendance.download');
+    });
+
+    // Settings > System: deploy command (composer + cache), sudhu settings.access user
+    Route::prefix('settings')->middleware('can:settings.access')->group(function () {
+        Route::get('/system', [SystemSettingsController::class, 'index'])->name('settings.system');
+        Route::post('/system/run', [SystemSettingsController::class, 'run'])->name('settings.system.run');
+        // Shortcut: hit korle default command gula ek sathe chole
+        Route::get('/deploy', [SystemSettingsController::class, 'deploy'])->name('settings.deploy');
     });
 
     // Logout Route

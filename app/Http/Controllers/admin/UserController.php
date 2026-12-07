@@ -138,6 +138,31 @@ class UserController extends Controller
         ]);
     }
 
+    /** Active (1) / Inactive (0). Inactive user shift manager e dekhay na. */
+    public function updateStatus(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'in:0,1'],
+        ]);
+
+        $user = User::findOrFail($id);
+
+        if ((int) $user->id === (int) auth()->id() && $validated['status'] === '0') {
+            return response()->json([
+                'success' => false,
+                'message' => 'You cannot deactivate your own account.',
+            ], 422);
+        }
+
+        $user->status = $validated['status'];
+        $user->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => $user->name . ' is now ' . ($validated['status'] === '1' ? 'active' : 'inactive') . '.',
+        ]);
+    }
+
     private function nextScheduleColor(): string
     {
         $palette = [

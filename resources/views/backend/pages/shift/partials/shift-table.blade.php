@@ -6,7 +6,6 @@
             <th>Start</th>
             <th>End</th>
             <th>Predefined Shift</th>
-            <th>Employee Availability (Start to End)</th>
             <th>Hours</th>
             <th>Total Hours</th>
             <th>Place</th>
@@ -24,8 +23,8 @@
                     ->first();
             @endphp
             <tr>
-                <td>{{ $emp->name }}</td>
-                <td>{{ $availability?->preferred_time ?? 'N/A' }}</td>
+                <td><span class="emp-name" tabindex="0" data-id="{{ $emp->id }}">{{ $emp->name }}</span></td>
+                @include('backend.pages.shift.partials.preferred-time', ['availability' => $availability])
                 <td>
                     <select name="start_time[]" class="form-select start-time" data-id="{{ $emp->id }}">
                         @for ($h = 0; $h < 24; $h++)
@@ -66,15 +65,8 @@
                         <option value="11:30-22:00">11:30 - 22:00</option>
                     </select>
                 </td>
-                <td class="assigned-time">
-                    @if ($availability)
-                        {{ $availability->user_start_time }} - {{ $availability->user_end_time }}
-                    @else
-                        00:00 - N/A
-                    @endif
-                </td>
                 <td class="hours">0</td>
-                <td class="total_hours">{{ $emp->total_hours }}</td>
+                <td class="total-hours">{{ $emp->total_hours ?? 0 }}</td>
                 <td>
                     <select name="place" class="form-select place place-{{ $availability?->place ?? 'nusle' }}" required>
                         <option value="nusle" {{ $availability?->place == 'nusle' ? 'selected' : '' }}>Nusle</option>

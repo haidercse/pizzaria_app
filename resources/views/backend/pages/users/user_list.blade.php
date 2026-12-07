@@ -233,6 +233,79 @@
         gap: 5px;
     }
 
+    /* Active / Inactive toggle */
+    .status-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        cursor: pointer;
+        margin: 0;
+        user-select: none;
+    }
+
+    .status-toggle input {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .status-slider {
+        position: relative;
+        width: 38px;
+        height: 21px;
+        flex-shrink: 0;
+        border-radius: 999px;
+        background: #cbd2dc;
+        transition: background .2s;
+    }
+
+    .status-slider::after {
+        content: '';
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+        transition: transform .2s;
+    }
+
+    .status-toggle input:checked + .status-slider {
+        background: #198754;
+    }
+
+    .status-toggle input:checked + .status-slider::after {
+        transform: translateX(17px);
+    }
+
+    .status-toggle input:focus-visible + .status-slider {
+        box-shadow: 0 0 0 3px rgba(25, 135, 84, .3);
+    }
+
+    .status-toggle input:disabled + .status-slider {
+        opacity: .6;
+        cursor: wait;
+    }
+
+    .status-label {
+        font-size: .78rem;
+        font-weight: 600;
+        color: #198754;
+        min-width: 52px;
+    }
+
+    .is-inactive .status-label {
+        color: #a0a8b5;
+    }
+
+    #userTable tr.is-inactive td:not(.status-cell),
+    .user-mobile-card.is-inactive .mobile-user-header .user-identity {
+        opacity: .5;
+    }
+
     .user-actions .btn {
         width: 32px;
         height: 32px;
@@ -453,6 +526,7 @@
                                 <th>Salary / Rate</th>
                                 <th>Documents</th>
                                 <th>Schedule</th>
+                                <th>Status</th>
                                 <th class="text-center">Actions</th>
                             </tr>
                         </thead>
@@ -472,9 +546,10 @@
                                 $roleId = $user->roles->first()->id ?? '';
                                 $contractType = $user->contract->type ?? '';
                                 $salary = $user->contract->hourly_rate ?? '';
+                                $isActive = (string) $user->status === '1';
                             @endphp
 
-                            <tr
+                            <tr class="{{ $isActive ? '' : 'is-inactive' }}"
                                 data-id="{{ $user->id }}"
                                 data-role-id="{{ $roleId }}"
                                 data-name="{{ $user->name }}"
@@ -556,6 +631,17 @@
                                         aria-label="Schedule color for {{ $user->name }}">
                                 </td>
 
+                                <td class="status-cell">
+                                    <label class="status-toggle" title="Active / Inactive">
+                                        <input type="checkbox" class="user-status-toggle"
+                                            {{ $isActive ? 'checked' : '' }}
+                                            data-url="{{ route('users.status', $user) }}"
+                                            aria-label="Active status for {{ $user->name }}">
+                                        <span class="status-slider"></span>
+                                        <span class="status-label">{{ $isActive ? 'Active' : 'Inactive' }}</span>
+                                    </label>
+                                </td>
+
                                 <td>
                                     <div class="user-actions">
                                         <button type="button" class="btn btn-primary editBtn" title="Edit">
@@ -571,7 +657,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="7" class="text-center text-muted py-4">No users found.</td></tr>
+                            <tr><td colspan="8" class="text-center text-muted py-4">No users found.</td></tr>
                         @endforelse
                         </tbody>
                     </table>
@@ -595,9 +681,10 @@
                         $roleId = $user->roles->first()->id ?? '';
                         $contractType = $user->contract->type ?? '';
                         $salary = $user->contract->hourly_rate ?? '';
+                        $isActive = (string) $user->status === '1';
                     @endphp
 
-                    <div class="user-mobile-card"
+                    <div class="user-mobile-card {{ $isActive ? '' : 'is-inactive' }}"
                         data-id="{{ $user->id }}"
                         data-role-id="{{ $roleId }}"
                         data-name="{{ $user->name }}"
@@ -629,6 +716,15 @@
                                     <span class="user-identity-email">{{ $user->email }}</span>
                                 </div>
                             </div>
+
+                            <label class="status-toggle" title="Active / Inactive">
+                                <input type="checkbox" class="user-status-toggle"
+                                    {{ $isActive ? 'checked' : '' }}
+                                    data-url="{{ route('users.status', $user) }}"
+                                    aria-label="Active status for {{ $user->name }}">
+                                <span class="status-slider"></span>
+                                <span class="status-label">{{ $isActive ? 'Active' : 'Inactive' }}</span>
+                            </label>
                         </div>
 
                         <div class="mobile-user-details">
@@ -1089,6 +1185,59 @@ $(function () {
             complete: function () {
                 picker.prop('disabled', false);
                 container.find('.schedule-color-value').prop('disabled', false);
+            }
+        });
+    });
+
+    // Active / Inactive toggle: desktop row ar mobile card duto-i sync thake.
+    function setStatusUi(id, active) {
+        $('[data-id]').filter(function () {
+            return String($(this).attr('data-id')) === String(id);
+        }).each(function () {
+            $(this).toggleClass('is-inactive', !active);
+            $(this).find('.user-status-toggle').prop('checked', active);
+            $(this).find('.status-label').text(active ? 'Active' : 'Inactive');
+        });
+    }
+
+    $(document).on('change', '.user-status-toggle', function () {
+        const toggle = $(this);
+        const id = toggle.closest('[data-id]').attr('data-id');
+        const active = toggle.is(':checked');
+
+        if (!active && !confirm('Make this user inactive? They will no longer appear in Shift Manager.')) {
+            toggle.prop('checked', true);
+            return;
+        }
+
+        setStatusUi(id, active);
+        $('.user-status-toggle').filter(function () {
+            return String($(this).closest('[data-id]').attr('data-id')) === String(id);
+        }).prop('disabled', true);
+
+        $.ajax({
+            url: toggle.attr('data-url'),
+            method: 'PATCH',
+            data: { _token: csrfToken, status: active ? 1 : 0 },
+
+            success: function (res) {
+                if (res.success) {
+                    showMessage('success', res.message || 'Status updated.');
+                } else {
+                    setStatusUi(id, !active);
+                    showMessage('error', res.message || 'Could not update status.');
+                }
+            },
+
+            error: function (xhr) {
+                setStatusUi(id, !active);
+                showMessage('error', (xhr.responseJSON && xhr.responseJSON.message) || 'Could not update status.');
+            },
+
+            complete: function () {
+                $('.user-status-toggle').filter(function () {
+                    return String($(this).closest('[data-id]').attr('data-id')) === String(id);
+                }).prop('disabled', false);
             }
         });
     });

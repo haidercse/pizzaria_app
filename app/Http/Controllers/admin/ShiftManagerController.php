@@ -13,6 +13,73 @@ use Illuminate\Support\Facades\DB;
 
 class ShiftManagerController extends Controller
 {
+    /** Manager page er "Predefined Shift" dropdown er shift gulo (pattern hisaber jonno) */
+    public const PREDEFINED_SHIFTS = ['11:00-16:00', '15:00-22:00', '16:00-22:00', '11:00-22:00', '11:30-22:00'];
+
+    /**
+     * Prottek active employee kon predefined shift koto % koreche:
+     * period=last -> selected month er AGER mash, period=current -> selected month.
+     * Ek request e sob employee (hover tooltip + modal duto-i eta use kore, browser e cache thake).
+     */
+    public function shiftPattern(Request $request)
+    {
+        $validated = $request->validate([
+            'month' => ['required', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'],
+            // 'last' = selected month er ager mash (default), 'current' = selected month nijei
+            'period' => ['nullable', 'in:last,current'],
+        ]);
+
+        $start = Carbon::createFromFormat('Y-m-d', $validated['month'] . '-01')->startOfMonth();
+        if (($validated['period'] ?? 'last') === 'last') {
+            $start->subMonthNoOverflow();
+        }
+        $end = $start->copy()->endOfMonth();
+        $keys = [...self::PREDEFINED_SHIFTS, 'Other'];
+
+        $users = User::where('status', 1)->orderBy('name')->get(['id', 'name', 'color']);
+
+        // Sudhu manager er assign kora shift (place ache, time 00:00 na)
+        $shiftsByEmployee = EmployeeAvailability::whereBetween('date', [$start->toDateString(), $end->toDateString()])
+            ->whereIn('employee_id', $users->pluck('id'))
+            ->whereNotNull('place')
+            ->where('place', '<>', '')
+            ->whereNotNull('start_time')
+            ->whereNotNull('end_time')
+            ->where('start_time', '<>', '00:00:00')
+            ->where('end_time', '<>', '00:00:00')
+            ->get(['employee_id', 'start_time', 'end_time', 'hours'])
+            ->groupBy('employee_id');
+
+        $employees = $users->map(function ($user) use ($shiftsByEmployee, $keys) {
+            $shifts = $shiftsByEmployee->get($user->id, collect());
+            $counts = array_fill_keys($keys, 0);
+
+            foreach ($shifts as $shift) {
+                $key = substr((string) $shift->start_time, 0, 5) . '-' . substr((string) $shift->end_time, 0, 5);
+                in_array($key, self::PREDEFINED_SHIFTS, true) ? $counts[$key]++ : $counts['Other']++;
+            }
+
+            $total = $shifts->count();
+
+            return [
+                'id' => $user->id,
+                'name' => $user->name,
+                'color' => preg_match('/^#[0-9A-Fa-f]{6}$/', (string) $user->color) ? $user->color : '#4a90d9',
+                'total' => $total,
+                'hours' => round((float) $shifts->sum('hours'), 2),
+                'counts' => $counts,
+                'percents' => array_map(fn ($count) => $total ? (int) round($count * 100 / $total) : 0, $counts),
+            ];
+        })->values();
+
+        return response()->json([
+            'month' => $start->format('Y-m'),
+            'label' => $start->format('F Y'),
+            'shifts' => $keys,
+            'employees' => $employees,
+        ]);
+    }
+
     public function index(Request $request)
     {
 
