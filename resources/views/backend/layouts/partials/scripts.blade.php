@@ -1,3 +1,5 @@
+{{-- @once: kono page e bhul kore duibar include holeo script ekbar-i load hobe (duibar hole sidebar submenu khule-bondho hoye jay) --}}
+@once
 <!-- ================= Core JS ================= -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="{{ asset('admin/assets/js/popper.min.js') }}"></script>
@@ -41,6 +43,19 @@
 
 <!-- ================= Init Scripts ================= -->
 <script>
+    // Preloader failsafe: kono CDN file (chart / font) deri korle ba script e error hole
+    // page jeno "loading" e atke na thake. DOM ready er 1.5s por, ba sorbochcho 6s e soriye dey.
+    (function () {
+        function hidePreloader() {
+            var p = document.getElementById('preloader');
+            if (p) { p.style.transition = 'opacity .3s'; p.style.opacity = '0'; setTimeout(function () { p.remove(); }, 350); }
+        }
+        document.addEventListener('DOMContentLoaded', function () { setTimeout(hidePreloader, 1500); });
+        if (document.readyState !== 'loading') setTimeout(hidePreloader, 1500);
+        setTimeout(hidePreloader, 6000);
+    })();
+</script>
+<script>
     $(document).ready(function() {
         // ✅ DataTable
         if ($.fn.DataTable.isDataTable('#dataTable')) {
@@ -56,3 +71,4 @@
         });
     });
 </script>
+@endonce

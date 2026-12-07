@@ -186,7 +186,8 @@
         const vals = {}, chosen = [];
         let hours = 0, pay = 0;
 
-        while (cands.length && hours < RULES.maxHours) {
+        let guard = 0;   // kono bhul data te jeno loop atke na thake
+        while (cands.length && hours < RULES.maxHours && guard++ < 200) {
             let best = null, bestScore = -Infinity;
             cands.forEach(day => {
                 const o = occ[day.d] || 0;
@@ -198,6 +199,7 @@
                 const score = (o >= RULES.maxPerDay ? -1000 : 0) - o * 50 - holiday + Math.min(gap, 7) * 10 + Math.random() * 8;
                 if (score > bestScore) { bestScore = score; best = day; }
             });
+            if (!best) break;
             cands = cands.filter(x => x !== best);
 
             const m = mult(this.dayType(best));
@@ -386,7 +388,21 @@
 
     function init() {
         const editors = {};
-        document.querySelectorAll('.att-sheet').forEach(el => editors[el.dataset.sheet] = new SheetEditor(el));
+        document.querySelectorAll('.att-sheet').forEach(el => {
+            try {
+                editors[el.dataset.sheet] = new SheetEditor(el);
+            } catch (err) {
+                console.error('Sheet editor error', err);
+                const box = el.querySelector('.att-table') || el;
+                box.innerHTML = '<tbody><tr><td class="att-empty text-danger">Sheet load hoy nai: ' + esc(err && err.message ? err.message : String(err)) +
+                    '<br><button type="button" class="btn btn-sm btn-outline-danger mt-2 att-reset-local">Ei sheet er saved data muche abar try korun</button></td></tr></tbody>';
+                const reset = box.querySelector('.att-reset-local');
+                if (reset) reset.addEventListener('click', () => {
+                    Object.keys(localStorage).filter(k => k.startsWith(`att:${CFG.restaurant}:${el.dataset.sheet}:`)).forEach(k => localStorage.removeItem(k));
+                    location.reload();
+                });
+            }
+        });
 
         // Mash bodlale page reload (?month=YYYY-MM)
         const monthInput = document.getElementById('attMonth');
