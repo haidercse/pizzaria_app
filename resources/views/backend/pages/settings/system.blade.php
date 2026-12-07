@@ -69,6 +69,18 @@
             font-family: SFMono-Regular, Consolas, monospace; font-size: .78rem;
         }
         .sys-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .sys-pkg-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; }
+        .sys-pkg-label { margin: 0; font-weight: 600; font-size: .85rem; color: #495057; }
+        .sys-package {
+            min-width: 260px; max-width: 100%; height: 38px; padding: 0 36px 0 12px;
+            border: 1px solid #d0d7de; border-radius: 8px; background: #fff; color: #212529; font-size: .9rem;
+            appearance: none; -webkit-appearance: none; cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath fill='none' stroke='%237048e8' stroke-width='2' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 12px center;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        .sys-package:focus { outline: 0; border-color: #7048e8; box-shadow: 0 0 0 3px rgba(112, 72, 232, .18); }
+
         .sys-run-one {
             border: 0; background: #e8f1fd; color: #1c64d1; cursor: pointer;
             padding: 4px 12px; border-radius: 999px; font-size: .8rem; font-weight: 600;
@@ -154,6 +166,12 @@
             @endforeach
             <span class="sys-chip {{ $cached['config'] ? 'ok' : '' }}">Config {{ $cached['config'] ? 'cached' : 'not cached' }}</span>
             <span class="sys-chip {{ $cached['routes'] ? 'ok' : '' }}">Routes {{ $cached['routes'] ? 'cached' : 'not cached' }}</span>
+            @foreach ($packages as $name => $pkg)
+                <span class="sys-chip {{ $pkg['installed'] ? 'ok' : 'bad' }}" title="{{ $pkg['label'] }}">
+                    <i class="fa {{ $pkg['installed'] ? 'fa-check-circle' : 'fa-times-circle' }}"></i>
+                    {{ $name }} {{ $pkg['installed'] ? 'installed' : 'missing' }}
+                </span>
+            @endforeach
         </div>
 
         <div class="sys-list">
@@ -164,8 +182,22 @@
                     <div class="sys-body">
                         <h5>{{ $cmd['title'] }}</h5>
                         <p>{{ $cmd['description'] }}</p>
+                        @if (!empty($cmd['needs_package']))
+                            <div class="sys-pkg-wrap">
+                                <label for="sysPackage-{{ $key }}" class="sys-pkg-label">Package</label>
+                                <select id="sysPackage-{{ $key }}" class="sys-package">
+                                    <option value="">Select a package…</option>
+                                    @foreach ($packages as $name => $pkg)
+                                        <option value="{{ $name }}" data-version="{{ $pkg['version'] }}"
+                                            {{ !$pkg['installed'] && $loop->first ? 'selected' : '' }}>
+                                            {{ $pkg['label'] }} — {{ $name }} {{ $pkg['installed'] ? '(installed)' : '(missing)' }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        @endif
                         <div class="sys-meta">
-                            <span class="sys-cmd">{{ $cmd['command'] }}</span>
+                            <span class="sys-cmd" data-base="{{ $cmd['command'] }}">{{ $cmd['command'] }}</span>
                             <span class="sys-chip sys-state"></span>
                             <button type="button" class="sys-run-one"><i class="fa fa-play"></i> Run now</button>
                         </div>
@@ -244,7 +276,26 @@ $(function () {
         updateCount();
     });
 
+    // Dropdown change hole command text ta update (composer require pkg:version)
+    function syncPackageCmd($row) {
+        const $sel = $row.find('.sys-package');
+        if (!$sel.length) return;
+        const $opt = $sel.find('option:selected');
+        const $cmd = $row.find('.sys-cmd');
+        $cmd.text($sel.val()
+            ? 'composer require ' + $sel.val() + ':' + $opt.data('version')
+            : $cmd.data('base'));
+    }
+    $('.sys-package').on('change', function () { syncPackageCmd($(this).closest('.sys-row')); })
+        .each(function () { syncPackageCmd($(this).closest('.sys-row')); });
+
     function confirmRisky(keys) {
+        const $pkgRow = $rows.filter('[data-key="composer-require"]');
+        if (keys.includes('composer-require') && !$pkgRow.find('.sys-package').val()) {
+            alert('Select a package in “Install a Package” first.');
+            $pkgRow.find('.sys-package').trigger('focus');
+            return false;
+        }
         if (keys.includes('migrate')) {
             return confirm('Database Migrate will change the live database.\nDid you take a backup? Continue?');
         }
@@ -261,7 +312,11 @@ $(function () {
         return $.ajax({
             url: RUN_URL,
             method: 'POST',
-            data: { command: $row.data('key'), _token: $('meta[name="csrf-token"]').attr('content') },
+            data: {
+                command: $row.data('key'),
+                package: $row.find('.sys-package').val() || '',
+                _token: $('meta[name="csrf-token"]').attr('content'),
+            },
             timeout: 900000,
         }).then(function (res) {
             return { ok: true, res: res };

@@ -26,6 +26,15 @@ class SystemSettingsController extends Controller
             'tone' => 'purple',
             'default' => false,
         ],
+        'composer-require' => [
+            'title' => 'Install a Package',
+            'command' => 'composer require <package>',
+            'description' => 'Pick one package from the list and install only that one (e.g. PhpSpreadsheet when the Excel download says "Class not found"). Needs composer on the server.',
+            'icon' => 'fa-download',
+            'tone' => 'purple',
+            'default' => false,
+            'needs_package' => true,
+        ],
         'optimize-clear' => [
             'title' => 'Clear All Cache',
             'command' => 'php artisan optimize:clear',
@@ -76,6 +85,23 @@ class SystemSettingsController extends Controller
         ],
     ];
 
+    /**
+     * Dropdown e je package gula install kora jabe (whitelist).
+     * class = installed kina check korar jonno ekta class er naam.
+     */
+    public const PACKAGES = [
+        'phpoffice/phpspreadsheet' => [
+            'label' => 'PhpSpreadsheet (Excel / xlsx download)',
+            'version' => '^5.12',
+            'class' => 'PhpOffice\\PhpSpreadsheet\\Spreadsheet',
+        ],
+        'spatie/laravel-permission' => [
+            'label' => 'Laravel Permission (roles & permissions)',
+            'version' => '^6.21',
+            'class' => 'Spatie\\Permission\\PermissionServiceProvider',
+        ],
+    ];
+
     public function index()
     {
         return view('backend.pages.settings.system', [
@@ -84,6 +110,7 @@ class SystemSettingsController extends Controller
             'laravelVersion' => app()->version(),
             'extensions' => collect(['gd', 'zip', 'mbstring', 'xml'])
                 ->mapWithKeys(fn ($ext) => [$ext => extension_loaded($ext)]),
+            'packages' => collect(self::PACKAGES)->map(fn ($p) => $p + ['installed' => class_exists($p['class'])]),
             'cached' => [
                 'config' => app()->configurationIsCached(),
                 'routes' => app()->routesAreCached(),
@@ -96,13 +123,20 @@ class SystemSettingsController extends Controller
     {
         $data = $request->validate([
             'command' => 'required|string|in:' . implode(',', array_keys(self::COMMANDS)),
+            // package sudhu whitelist theke (dropdown), onno kichu na
+            'package' => 'required_if:command,composer-require|nullable|string|in:' . implode(',', array_keys(self::PACKAGES)),
         ]);
 
-        [$ok, $output] = $this->execute($data['command']);
+        $package = $data['package'] ?? null;
+        [$ok, $output] = $this->execute($data['command'], $package);
+
+        $shown = $data['command'] === 'composer-require'
+            ? 'composer require ' . $package . ':' . self::PACKAGES[$package]['version']
+            : self::COMMANDS[$data['command']]['command'];
 
         return response()->json([
             'ok' => $ok,
-            'command' => self::COMMANDS[$data['command']]['command'],
+            'command' => $shown,
             'output' => $output !== '' ? $output : 'Done.',
         ], $ok ? 200 : 500);
     }
@@ -123,21 +157,22 @@ class SystemSettingsController extends Controller
     }
 
     /** @return array{0: bool, 1: string} */
-    private function execute(string $key): array
+    private function execute(string $key, ?string $package = null): array
     {
         @set_time_limit(900);
 
         try {
             if ($key === 'composer') {
-                $result = Process::path(base_path())
-                    ->timeout(840)
-                    ->env([
-                        'COMPOSER_HOME' => storage_path('app/composer'),
-                        'COMPOSER_ALLOW_SUPERUSER' => '1',
-                    ])
-                    ->run(env('COMPOSER_BIN', 'composer') . ' install --no-dev --optimize-autoloader --no-interaction 2>&1');
+                return $this->composer('install --no-dev --optimize-autoloader --no-interaction');
+            }
 
-                return [$result->successful(), trim($result->output() . $result->errorOutput())];
+            if ($key === 'composer-require') {
+                if (! isset(self::PACKAGES[$package])) {
+                    return [false, 'Select a package first.'];
+                }
+                $spec = escapeshellarg($package . ':' . self::PACKAGES[$package]['version']);
+
+                return $this->composer("require {$spec} --update-no-dev --optimize-autoloader --no-interaction -W");
             }
 
             $map = [
@@ -155,6 +190,20 @@ class SystemSettingsController extends Controller
         } catch (\Throwable $e) {
             return [false, $e->getMessage()];
         }
+    }
+
+    /** @return array{0: bool, 1: string} */
+    private function composer(string $args): array
+    {
+        $result = Process::path(base_path())
+            ->timeout(840)
+            ->env([
+                'COMPOSER_HOME' => storage_path('app/composer'),
+                'COMPOSER_ALLOW_SUPERUSER' => '1',
+            ])
+            ->run(env('COMPOSER_BIN', 'composer') . ' ' . $args . ' 2>&1');
+
+        return [$result->successful(), $this->clean($result->output() . $result->errorOutput())];
     }
 
     /** Terminal er rong er code (ANSI) bad dey. */
