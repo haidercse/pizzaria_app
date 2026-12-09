@@ -183,11 +183,14 @@ class SystemSettingsController extends Controller
     }
 
     /** /settings/deploy: default ON command gula ek sathe, plain text e. */
-    public function deploy()
+    public function deploy(Request $request)
     {
+        // /settings/deploy?migrate=1 → default command er sathe database migrate o chole
+        $withMigrate = $request->boolean('migrate');
+
         $log = [];
         foreach (self::COMMANDS as $key => $cmd) {
-            if (! $cmd['default'] && $key !== 'composer') {
+            if (! $cmd['default'] && $key !== 'composer' && ! ($withMigrate && $key === 'migrate')) {
                 continue;
             }
             [$ok, $output] = $this->execute($key);

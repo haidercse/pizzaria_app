@@ -20,62 +20,44 @@
             <ul class="notification-area pull-right">
                 <li id="full-view"><i class="ti-fullscreen"></i></li>
                 <li id="full-view-exit"><i class="ti-zoom-out"></i></li>
+                @php
+                    // ShiftNotifier upload na hole / notifications table na thakle-o page jeno na bhange
+                    [$shiftNotifs, $shiftUnread] = class_exists(\App\Services\ShiftNotifier::class)
+                        ? \App\Services\ShiftNotifier::forHeader(auth()->user())
+                        : [collect(), 0];
+                @endphp
                 <li class="dropdown">
                     <i class="ti-bell dropdown-toggle" data-toggle="dropdown">
-                        <span>2</span>
+                        @if ($shiftUnread)
+                            <span>{{ $shiftUnread > 9 ? '9+' : $shiftUnread }}</span>
+                        @endif
                     </i>
                     <div class="dropdown-menu bell-notify-box notify-box">
-                        <span class="notify-title">You have 3 new notifications <a href="#">view all</a></span>
+                        <span class="notify-title">
+                            {{ $shiftUnread ? "You have {$shiftUnread} new " . Str::plural('notification', $shiftUnread) : 'No new notifications' }}
+                            @if ($shiftUnread)
+                                <form action="{{ route('notifications.read-all') }}" method="POST" style="display:inline;">
+                                    @csrf
+                                    <a href="#" onclick="event.preventDefault(); this.closest('form').submit();">mark all read</a>
+                                </form>
+                            @endif
+                        </span>
                         <div class="nofity-list">
-                            <a href="#" class="notify-item">
-                                <div class="notify-thumb"><i class="ti-key btn-danger"></i></div>
-                                <div class="notify-text">
-                                    <p>You have Changed Your Password</p>
-                                    <span>Just Now</span>
+                            @forelse ($shiftNotifs as $n)
+                                <a href="{{ route('notifications.open', $n['id']) }}" class="notify-item"
+                                    style="{{ $n['unread'] ? 'background:#f0f6ff;' : 'opacity:.7;' }}">
+                                    <div class="notify-thumb"><i class="{{ $n['icon'] }} {{ $n['color'] }}"></i></div>
+                                    <div class="notify-text">
+                                        <p @if ($n['unread']) style="font-weight:bold;" @endif>{{ $n['title'] }}</p>
+                                        <span style="display:block;">{{ $n['text'] }}</span>
+                                        <span>{{ $n['time'] }}</span>
+                                    </div>
+                                </a>
+                            @empty
+                                <div class="notify-item">
+                                    <div class="notify-text"><span>Shift changes and new shifts will show here.</span></div>
                                 </div>
-                            </a>
-                            <a href="#" class="notify-item">
-                                <div class="notify-thumb"><i class="ti-comments-smiley btn-info"></i></div>
-                                <div class="notify-text">
-                                    <p>New Commetns On Post</p>
-                                    <span>30 Seconds ago</span>
-                                </div>
-                            </a>
-                            <a href="#" class="notify-item">
-                                <div class="notify-thumb"><i class="ti-key btn-primary"></i></div>
-                                <div class="notify-text">
-                                    <p>Some special like you</p>
-                                    <span>Just Now</span>
-                                </div>
-                            </a>
-                            <a href="#" class="notify-item">
-                                <div class="notify-thumb"><i class="ti-comments-smiley btn-info"></i></div>
-                                <div class="notify-text">
-                                    <p>New Commetns On Post</p>
-                                    <span>30 Seconds ago</span>
-                                </div>
-                            </a>
-                            <a href="#" class="notify-item">
-                                <div class="notify-thumb"><i class="ti-key btn-primary"></i></div>
-                                <div class="notify-text">
-                                    <p>Some special like you</p>
-                                    <span>Just Now</span>
-                                </div>
-                            </a>
-                            <a href="#" class="notify-item">
-                                <div class="notify-thumb"><i class="ti-key btn-danger"></i></div>
-                                <div class="notify-text">
-                                    <p>You have Changed Your Password</p>
-                                    <span>Just Now</span>
-                                </div>
-                            </a>
-                            <a href="#" class="notify-item">
-                                <div class="notify-thumb"><i class="ti-key btn-danger"></i></div>
-                                <div class="notify-text">
-                                    <p>You have Changed Your Password</p>
-                                    <span>Just Now</span>
-                                </div>
-                            </a>
+                            @endforelse
                         </div>
                     </div>
                 </li>

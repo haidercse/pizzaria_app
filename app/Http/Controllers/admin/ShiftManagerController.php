@@ -9,6 +9,7 @@ use App\Models\EmployeeCheckout;
 use App\Models\ShiftAssignment;
 use App\Models\User;
 use App\Models\WeeklyScheduleExporter;
+use App\Services\ShiftNotifier;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -184,6 +185,14 @@ class ShiftManagerController extends Controller
             report($e); // mail er somossa jeno shift save atkay na
         }
 
+        // Employee er header bell e notification (notun shift / time-place bodlano)
+        try {
+            ShiftNotifier::record((int) $employeeId, $date, $availability->id, $before,
+                $availability->only(['start_time', 'end_time', 'place']));
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
         // Recalculate total hours
         $totalHours = $this->calculateTotalHours($employeeId, $date);
 
@@ -212,6 +221,14 @@ class ShiftManagerController extends Controller
         }
 
         $av->delete();
+
+        // Employee ekhono na dekha notun-shift / change notification theke eta bad
+        try {
+            ShiftNotifier::record((int) $av->employee_id, (string) $av->date, $av->id,
+                $av->only(['start_time', 'end_time', 'place']), null);
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         return response()->json(['success' => true, 'message' => 'Shift deleted successfully']);
     }

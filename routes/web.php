@@ -10,6 +10,7 @@ use App\Http\Controllers\admin\DoughMakingListController;
 use App\Http\Controllers\admin\EmployeeAvailabilityController;
 use App\Http\Controllers\admin\EventController;
 use App\Http\Controllers\admin\HolidayController;
+use App\Http\Controllers\admin\NotificationController;
 use App\Http\Controllers\admin\PermissionController;
 use App\Http\Controllers\admin\PizzaDoughController;
 use App\Http\Controllers\admin\PrepsController;
@@ -121,6 +122,10 @@ Route::middleware('auth')->group(function () {
         ->name('shift.history');
     Route::get('/shift/all_shifts', [ShiftManagerController::class, 'allShifts'])->name('all.shifts');
     Route::get('/shift/schedule', [ShiftManagerController::class, 'schedule'])->name('shift.schedule');
+
+    // Header bell notification
+    Route::get('/notifications/{id}/open', [NotificationController::class, 'open'])->name('notifications.open');
+    Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     // DayTask Routes
     Route::resource('day_tasks', DayTaskController::class);
 
@@ -193,7 +198,7 @@ Route::middleware('auth')->group(function () {
     Route::prefix('settings')->middleware('can:settings.access')->group(function () {
         Route::get('/system', [SystemSettingsController::class, 'index'])->name('settings.system');
         Route::post('/system/run', [SystemSettingsController::class, 'run'])->name('settings.system.run');
-        // Shortcut: hit korle default command gula ek sathe chole
+        // Shortcut: hit korle default command gula ek sathe chole (?migrate=1 dile database migrate o)
         Route::get('/deploy', [SystemSettingsController::class, 'deploy'])->name('settings.deploy');
     });
 
