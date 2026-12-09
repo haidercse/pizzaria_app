@@ -5,6 +5,8 @@ namespace App\Http\Controllers\admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Process;
 
 /**
@@ -83,6 +85,30 @@ class SystemSettingsController extends Controller
             'tone' => 'red',
             'default' => false,
         ],
+        'queue-work' => [
+            'title' => 'Run Queue Now',
+            'command' => 'php artisan queue:work --stop-when-empty',
+            'description' => 'Sends the waiting shift-change emails now. Not required: the website already runs the queue by itself after page visits (no cron needed). Use this to test or if emails seem stuck.',
+            'icon' => 'fa-paper-plane',
+            'tone' => 'blue',
+            'default' => false,
+        ],
+        'queue-retry' => [
+            'title' => 'Retry Failed Jobs',
+            'command' => 'php artisan queue:retry all',
+            'description' => 'Puts failed emails (e.g. wrong mail password) back in the queue. Fix the .env mail settings first, then run this and "Run Queue Now".',
+            'icon' => 'fa-repeat',
+            'tone' => 'orange',
+            'default' => false,
+        ],
+        'mail-test' => [
+            'title' => 'Send Test Email',
+            'command' => 'mail → your login email',
+            'description' => 'Sends a test email to your own address right now (no queue), to check the Tophost SMTP settings in .env. If it fails, the error is shown here.',
+            'icon' => 'fa-envelope',
+            'tone' => 'teal',
+            'default' => false,
+        ],
     ];
 
     /**
@@ -115,7 +141,22 @@ class SystemSettingsController extends Controller
                 'config' => app()->configurationIsCached(),
                 'routes' => app()->routesAreCached(),
             ],
+            'queue' => $this->queueStatus(),
         ]);
+    }
+
+    /** Queue / mail er obostha: koyta mail opekkha korche, koyta fail. */
+    private function queueStatus(): array
+    {
+        $status = ['driver' => config('queue.default'), 'mailer' => config('mail.default'), 'pending' => null, 'failed' => null];
+        try {
+            $status['pending'] = DB::table(config('queue.connections.database.table', 'jobs'))->count();
+            $status['failed'] = DB::table(config('queue.failed.table', 'failed_jobs'))->count();
+        } catch (\Throwable $e) {
+            // jobs table na thakle (migrate hoy nai) chip e "?" dekhabe
+        }
+
+        return $status;
     }
 
     /** Ekta command chalay, JSON e output dey. */
@@ -166,6 +207,10 @@ class SystemSettingsController extends Controller
                 return $this->composer('install --no-dev --optimize-autoloader --no-interaction');
             }
 
+            if ($key === 'mail-test') {
+                return $this->sendTestMail();
+            }
+
             if ($key === 'composer-require') {
                 if (! isset(self::PACKAGES[$package])) {
                     return [false, 'Select a package first.'];
@@ -182,6 +227,8 @@ class SystemSettingsController extends Controller
                 'view-cache' => ['view:cache', []],
                 'storage-link' => ['storage:link', []],
                 'migrate' => ['migrate', ['--force' => true]],
+                'queue-work' => ['queue:work', ['--stop-when-empty' => true, '--max-time' => 60, '--tries' => 3]],
+                'queue-retry' => ['queue:retry', ['id' => ['all']]],
             ];
             [$name, $args] = $map[$key];
             $code = Artisan::call($name, $args);
@@ -190,6 +237,27 @@ class SystemSettingsController extends Controller
         } catch (\Throwable $e) {
             return [false, $e->getMessage()];
         }
+    }
+
+    /** @return array{0: bool, 1: string} */
+    private function sendTestMail(): array
+    {
+        $to = auth()->user()?->email;
+        if (! filter_var($to, FILTER_VALIDATE_EMAIL)) {
+            return [false, 'Your account has no valid email address.'];
+        }
+
+        $mailer = config('mail.default');
+        Mail::raw(
+            "This is a test email from " . config('app.name') . ".\nIf you can read this, the mail settings work and shift-change emails can be sent.",
+            fn ($m) => $m->to($to)->subject('Test email – ' . config('app.name'))
+        );
+
+        $how = $mailer === 'smtp'
+            ? 'via ' . config('mail.mailers.smtp.host') . ':' . config('mail.mailers.smtp.port')
+            : "with MAIL_MAILER={$mailer} (not real email — check storage/logs/laravel.log)";
+
+        return [true, "Test email sent to {$to} {$how}, from " . config('mail.from.address') . '.'];
     }
 
     /** @return array{0: bool, 1: string} */

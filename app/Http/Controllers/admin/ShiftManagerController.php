@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\admin;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\SendShiftChangedMail;
 use App\Models\EmployeeAvailability;
 use App\Models\EmployeeCheckout;
 use App\Models\ShiftAssignment;
@@ -134,6 +135,10 @@ class ShiftManagerController extends Controller
         $year = Carbon::createFromFormat('Y-m', $selectedMonth)->year;
         $month = Carbon::createFromFormat('Y-m', $selectedMonth)->month;
 
+        // Save er age database e ja chilo (time column) — mail er jonno tulona korbo
+        $before = EmployeeAvailability::where('employee_id', $employeeId)->where('date', $date)
+            ->first(['start_time', 'end_time', 'place'])?->toArray();
+
         // Save or update
         $availability = DB::transaction(function () use (
             $employeeId,
@@ -172,6 +177,12 @@ class ShiftManagerController extends Controller
             return $availability;
         });
 
+        // Notun shift / time ba place bodlale employee ke mail (queue e, 2 min por, ek bar)
+        try {
+            SendShiftChangedMail::queueFor($before, $availability, route('shift.employee', ['start_date' => $date]));
+        } catch (\Throwable $e) {
+            report($e); // mail er somossa jeno shift save atkay na
+        }
 
         // Recalculate total hours
         $totalHours = $this->calculateTotalHours($employeeId, $date);

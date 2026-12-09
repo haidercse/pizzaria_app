@@ -166,6 +166,15 @@
             @endforeach
             <span class="sys-chip {{ $cached['config'] ? 'ok' : '' }}">Config {{ $cached['config'] ? 'cached' : 'not cached' }}</span>
             <span class="sys-chip {{ $cached['routes'] ? 'ok' : '' }}">Routes {{ $cached['routes'] ? 'cached' : 'not cached' }}</span>
+            <span class="sys-chip {{ $queue['mailer'] === 'smtp' ? 'ok' : 'run' }}" title="MAIL_MAILER in .env">
+                <i class="fa fa-envelope"></i> Mail: {{ $queue['mailer'] }}
+            </span>
+            <span class="sys-chip {{ $queue['pending'] === null ? 'bad' : 'info' }}" title="Jobs waiting in the queue (shift emails wait 2 min before sending)">
+                <i class="fa fa-clock-o"></i> Queue ({{ $queue['driver'] }}): {{ $queue['pending'] ?? '?' }} waiting
+            </span>
+            <span class="sys-chip {{ $queue['failed'] ? 'bad' : 'ok' }}" title="Failed jobs — use Retry Failed Jobs">
+                <i class="fa fa-exclamation-triangle"></i> {{ $queue['failed'] ?? '?' }} failed
+            </span>
             @foreach ($packages as $name => $pkg)
                 <span class="sys-chip {{ $pkg['installed'] ? 'ok' : 'bad' }}" title="{{ $pkg['label'] }}">
                     <i class="fa {{ $pkg['installed'] ? 'fa-check-circle' : 'fa-times-circle' }}"></i>

@@ -11,7 +11,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Cron chara queue (shift change mail) chalay — response pathanor pore
+        $middleware->appendToGroup('web', \App\Http\Middleware\RunDueQueueJobs::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
