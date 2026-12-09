@@ -15,6 +15,9 @@ use Illuminate\Support\Facades\Process;
  */
 class SystemSettingsController extends Controller
 {
+    /** Header bell er notifications table er migration (alada kore chalanor jonno). */
+    public const NOTIFICATIONS_MIGRATION = 'database/migrations/2026_12_09_003857_create_notifications_table.php';
+
     /**
      * Sob command er list (whitelist). Key chara onno kichu chalano jabe na.
      * default = toggle prothombar ON thakbe kina.
@@ -85,6 +88,14 @@ class SystemSettingsController extends Controller
             'tone' => 'red',
             'default' => false,
         ],
+        'migrate-notifications' => [
+            'title' => 'Create Notifications Table',
+            'command' => 'php artisan migrate --path=' . self::NOTIFICATIONS_MIGRATION . ' --force',
+            'description' => 'Runs ONLY the notifications table migration (for the header bell). Use this when "Database Migrate" stops on an older migration error.',
+            'icon' => 'fa-table',
+            'tone' => 'green',
+            'default' => false,
+        ],
         'queue-work' => [
             'title' => 'Run Queue Now',
             'command' => 'php artisan queue:work --stop-when-empty',
@@ -107,6 +118,22 @@ class SystemSettingsController extends Controller
             'description' => 'Sends a test email to your own address right now (no queue), to check the Tophost SMTP settings in .env. If it fails, the error is shown here.',
             'icon' => 'fa-envelope',
             'tone' => 'teal',
+            'default' => false,
+        ],
+        'notify-check' => [
+            'title' => 'Check Notifications',
+            'command' => 'notification check',
+            'description' => 'Shows why the header bell has no shift notifications: missing table, files not uploaded / old version, your saved shifts, and errors from the log.',
+            'icon' => 'fa-bell',
+            'tone' => 'blue',
+            'default' => false,
+        ],
+        'notify-test' => [
+            'title' => 'Send Test Notification',
+            'command' => 'notification → your bell',
+            'description' => 'Puts one test shift notification in YOUR header bell right now. Reload the page: if the bell shows it, the bell works and only the shift save side needs checking.',
+            'icon' => 'fa-bell-o',
+            'tone' => 'green',
             'default' => false,
         ],
     ];
@@ -197,7 +224,64 @@ class SystemSettingsController extends Controller
             $log[] = '$ ' . $cmd['command'] . "\n" . $output . "\n=> " . ($ok ? 'OK' : 'FAILED');
         }
 
+        // Server PHP file cache (OPcache) e purono code thakle notun upload kora file chole na
+        if (function_exists('opcache_reset')) {
+            $log[] = '$ opcache_reset()' . "\n=> " . (@opcache_reset() ? 'OK' : 'not allowed on this server');
+        }
+
+        $log[] = $this->notificationCheck();
+
         return response(implode("\n\n", $log))->header('Content-Type', 'text/plain; charset=UTF-8');
+    }
+
+    /** Header bell notification live e keno dekhay na — ek jaygay sob check. */
+    private function notificationCheck(): string
+    {
+        $mark = fn ($ok) => $ok ? '[OK]  ' : '[NO]  ';
+        $has = fn (string $file, string $needle) => is_file($file) && str_contains((string) file_get_contents($file), $needle);
+        $lines = ['===== NOTIFICATION CHECK ====='];
+
+        try {
+            $table = \Illuminate\Support\Facades\Schema::hasTable('notifications');
+            $lines[] = $mark($table) . 'notifications table exists' . ($table ? '' : '  → click "Create Notifications Table"');
+            $lines[] = $mark(class_exists(\App\Services\ShiftNotifier::class)) . 'app/Services/ShiftNotifier.php uploaded';
+            $lines[] = $mark(class_exists(NotificationController::class)) . 'app/Http/Controllers/admin/NotificationController.php uploaded';
+            $lines[] = $mark($has(app_path('Http/Controllers/admin/ShiftManagerController.php'), 'ShiftNotifier::record'))
+                . 'ShiftManagerController.php is the new version';
+            $lines[] = $mark($has(resource_path('views/backend/layouts/partials/header.blade.php'), 'ShiftNotifier'))
+                . 'header.blade.php is the new version';
+            $lines[] = $mark(\Illuminate\Support\Facades\Route::has('notifications.open')) . 'routes/web.php has notification routes';
+            $lines[] = '      server today = ' . today()->toDateString() . ' (only shifts on/after this date notify)';
+
+            $user = auth()->user();
+            if ($table && $user) {
+                $lines[] = '';
+                $lines[] = "Your account: #{$user->id} {$user->name}";
+                $lines[] = '  notifications: ' . $user->notifications()->count() . ' (unread ' . $user->unreadNotifications()->count() . ')';
+                foreach ($user->notifications()->latest('updated_at')->limit(3)->get() as $n) {
+                    $lines[] = "  - {$n->type}  {$n->updated_at}  " . ($n->read_at ? 'read' : 'UNREAD');
+                }
+                $lines[] = '  your last saved shifts:';
+                foreach (\App\Models\EmployeeAvailability::where('employee_id', $user->id)->latest('updated_at')->limit(3)->get() as $s) {
+                    $lines[] = "  - date {$s->date}  {$s->start_time}-{$s->end_time} {$s->place}  saved {$s->updated_at}";
+                }
+            }
+
+            // Notification save er somoy error hole log e lekha thake
+            $logFile = storage_path('logs/laravel.log');
+            if (is_file($logFile)) {
+                $errors = collect(preg_split('/\R/', (string) file_get_contents($logFile, false, null, max(0, filesize($logFile) - 300000))))
+                    ->filter(fn ($l) => preg_match('/^\[\d{4}-.*\.ERROR/', $l) && preg_match('/notif|ShiftNotifier/i', $l))
+                    ->take(-3)->map(fn ($l) => '  ' . mb_strimwidth($l, 0, 400, '…'));
+                $lines[] = '';
+                $lines[] = 'Last notification errors in laravel.log: ' . ($errors->isEmpty() ? 'none' : '');
+                array_push($lines, ...$errors->all());
+            }
+        } catch (\Throwable $e) {
+            $lines[] = 'Check failed: ' . $e->getMessage();
+        }
+
+        return implode("\n", $lines);
     }
 
     /** @return array{0: bool, 1: string} */
@@ -212,6 +296,16 @@ class SystemSettingsController extends Controller
 
             if ($key === 'mail-test') {
                 return $this->sendTestMail();
+            }
+
+            if ($key === 'notify-check') {
+                $report = $this->notificationCheck();
+
+                return [! str_contains($report, '[NO]') && ! str_contains($report, 'Check failed'), $report];
+            }
+
+            if ($key === 'notify-test') {
+                return $this->sendTestNotification();
             }
 
             if ($key === 'composer-require') {
@@ -230,6 +324,7 @@ class SystemSettingsController extends Controller
                 'view-cache' => ['view:cache', []],
                 'storage-link' => ['storage:link', []],
                 'migrate' => ['migrate', ['--force' => true]],
+                'migrate-notifications' => ['migrate', ['--path' => self::NOTIFICATIONS_MIGRATION, '--force' => true]],
                 'queue-work' => ['queue:work', ['--stop-when-empty' => true, '--max-time' => 60, '--tries' => 3]],
                 'queue-retry' => ['queue:retry', ['id' => ['all']]],
             ];
@@ -240,6 +335,33 @@ class SystemSettingsController extends Controller
         } catch (\Throwable $e) {
             return [false, $e->getMessage()];
         }
+    }
+
+    /** Nijer bell e ekta test notification (shift save chara), bell kaj kore kina dekhar jonno. */
+    private function sendTestNotification(): array
+    {
+        $user = auth()->user();
+        if (! $user) {
+            return [false, 'Not logged in.'];
+        }
+        if (! \Illuminate\Support\Facades\Schema::hasTable('notifications')) {
+            return [false, 'notifications table is missing. Run "Database Migrate" first.'];
+        }
+
+        \Illuminate\Notifications\DatabaseNotification::create([
+            'id' => (string) \Illuminate\Support\Str::uuid(),
+            'type' => \App\Services\ShiftNotifier::CHANGED,
+            'notifiable_type' => get_class($user),
+            'notifiable_id' => $user->id,
+            'data' => [
+                'availability_id' => null,
+                'date' => today()->toDateString(),
+                'old' => ['start' => '11:00', 'end' => '16:00', 'place' => 'test'],
+                'new' => ['start' => '15:00', 'end' => '22:00', 'place' => 'test'],
+            ],
+        ]);
+
+        return [true, "Test notification added for {$user->name}. Reload the page and open the bell (top right). Click it to mark it read."];
     }
 
     /** @return array{0: bool, 1: string} */
